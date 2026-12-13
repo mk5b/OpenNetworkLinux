@@ -1,0 +1,2140 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light">
+<title>OID Studio | ONLPv2 JSON エディタ</title>
+<style>
+:root {
+  --ink:#16283d; --sub:#52657c; --dim:#64768d; --line:#dfe6ed; --bg:#f3f6f9;
+  --nav:#102238; --code:#122337; --teal:#007e79; --pale:#e0f6f3; --mint:#3ce1c2;
+  --red:#bd3445; --amber:#9f5a0b; --green:#0b805c;
+  --ui:"Segoe UI","Helvetica Neue",Arial,"Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono","DejaVu Sans Mono",monospace;
+  --pad:clamp(17px,1.72vw,32px);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{font:14px/1.5 var(--ui);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;overflow:hidden}
+body,button,input,textarea,select{font-variant-numeric:tabular-nums}
+button,input,textarea,select{font:inherit;color:inherit}
+button,select,input[type=checkbox],input[type=range],summary{cursor:pointer}
+button{border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:600;padding:0;white-space:nowrap;transition:background-color .13s,color .13s,border-color .13s}
+button:disabled{cursor:default;opacity:.42}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #17afa6;outline-offset:1px}
+input,select,textarea{border:1px solid #cfd9e3;outline:0;border-radius:7px;background:white;min-width:0;width:100%;padding:9px 11px;box-shadow:0 1px 2px #16334a06}
+input,select{height:39px}
+input::placeholder,textarea::placeholder{color:#8090a3}
+input:focus,select:focus,textarea:focus{border-color:#119f96;box-shadow:0 0 0 3px #0eaea017}
+input[aria-invalid=true],select[aria-invalid=true]{border-color:#db6875;background:#fffafb}
+input[type=checkbox]{width:15px;height:15px;accent-color:var(--teal);margin:0;box-shadow:none}
+input[type=range]{padding:0;margin:2px 0;height:17px;accent-color:var(--teal);box-shadow:none;border:none}
+input[type=range]:focus-visible{outline:2px solid var(--teal)}
+select{appearance:none;padding-right:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%2354677c' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+h1,h2,h3,p,pre{margin:0}
+h2{font-size:15px;letter-spacing:.01em;line-height:1.45;font-weight:700}
+h3{font-size:14px}
+code,kbd,.mono{font-family:var(--mono);letter-spacing:0}
+kbd{font-size:12px;color:var(--dim);border:1px solid var(--line);background:white;border-radius:4px;padding:1px 6px}
+::selection{background:#8de6df88;color:inherit}
+svg.ico{display:inline-block;vertical-align:middle;flex:none;pointer-events:none}
+.row,.spread,.group,.btn,.btn-dark,.tool,.panel-title,.tool-head,.file-select,.flag,.tag,.metricbar,.state,.codefoot,.statusbar,.dialog-head,.dialog-actions,.crumbs,.notice,.mobile-tabs{display:flex;align-items:center}
+.row,.group,.panel-title,.crumbs{gap:8px;min-width:0}
+.spread,.tool-head,.codefoot,.dialog-head{justify-content:space-between;gap:8px}
+.fill{flex:1;min-width:0}
+.truncate{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.muted{color:var(--dim)}
+.small{font-size:12px}
+.tool,.btn,.btn-dark,.file-select{border-radius:7px;min-height:34px;padding:0 12px;gap:7px;line-height:1.25;font-size:13px}
+.tool{color:var(--sub);padding:0;min-width:31px;min-height:31px}
+.tool:hover:enabled,.btn.flat:hover:enabled{background:#edf2f6;color:var(--ink)}
+.btn{background:white;border:1px solid #d5dee7}
+.btn:hover:enabled{background:#f8fbfd;border-color:#99b2c2}
+.btn.flat{border-color:transparent;background:transparent;color:var(--sub);padding:0 8px}
+.btn.primary{background:var(--teal);color:white;border-color:var(--teal)}
+.btn.primary:hover:enabled{background:#006b66}
+.btn-danger{background:var(--red);color:white;border-color:var(--red)}
+.btn-danger:hover:enabled{background:#a82f3c}
+.danger{color:var(--red)!important}
+#app{height:100%;height:100dvh;display:grid;grid-template-rows:64px minmax(0,1fr) 30px}
+.topbar{display:flex;align-items:center;gap:clamp(10px,1.25vw,24px);background:var(--nav);color:#fff;padding:0 clamp(14px,1.65vw,30px);z-index:5}
+.brand{display:flex;align-items:center;gap:10px;flex:none;user-select:none}
+.brand strong{font-size:21px;letter-spacing:-.7px;font-weight:680}
+.brand .version{font-size:11px;color:#a9c7d9;letter-spacing:.02em;font-weight:600;line-height:20px;border:1px solid #405267;border-radius:5px;padding:0 6px}
+.brand svg{width:33px;height:35px}
+.divider{height:23px;width:1px;flex:none;background:#ffffff30}
+.file-select{justify-content:start;min-width:0;color:#e2ebf5;padding:0 7px;gap:9px;max-width:min(36vw,500px);font-weight:500}
+.file-select>.ico{color:#a6bdd6}
+#filename{font-size:14px}
+#sampleTag{color:#9ce7dc;background:#1b444e;font-size:11px;line-height:21px;padding:0 7px;border-radius:5px}
+#dirty{width:7px;height:7px;border-radius:100%;background:#ffc26b;flex:none}
+.topbar .tool,.codepane .tool{color:#bacbdc}
+.topbar .tool:hover:enabled,.file-select:hover,.codepane .tool:hover:enabled,.btn-dark:hover:enabled{color:white;background:#ffffff15}
+.topbar .group{gap:4px}
+.topbar .file-actions{gap:10px}
+.btn-dark{height:36px;border:1px solid #65778a;background:#ffffff06;color:#f3f7fb;padding:0 14px}
+#save{height:36px;font-weight:700;background:var(--mint);color:#082e37;border:1px solid #44d5be;padding:0 16px}
+#save:hover{background:#72efda;border-color:#72efda}
+.mobile-tabs{display:none}
+.workspace{display:grid;grid-template-columns:clamp(236px,19.3vw,342px) minmax(0,1fr) clamp(370px,31.8vw,670px);overflow:hidden}
+.explorer,.inspector,.rightpane,.codepane,.checks{display:flex;flex-direction:column;min-width:0;min-height:0}
+.explorer,.checks{background:white}
+.explorer{border-right:1px solid var(--line)}
+.tool-head{flex:none;min-height:54px;padding:0 18px}
+.explorer .tool-head{padding-right:12px}
+.count{background:#edf2f6;color:var(--sub);font-size:12px;font-weight:650;line-height:21px;min-width:24px;text-align:center;border-radius:6px;padding:0 6px}
+.search-wrap{margin:1px 16px 14px;position:relative;flex:none}
+.search-wrap input{font-size:13px;background:#f7f9fb;border-color:#dfe6ed;padding-left:34px;padding-right:35px;height:36px}
+.search-wrap input:focus{background:white}
+.search-wrap>.ico,.search-wrap>kbd,.search-wrap>button{position:absolute;top:50%;transform:translateY(-50%);color:var(--dim)}
+.search-wrap>.ico{left:10px}
+.search-wrap>kbd{right:9px;padding:0 5px}
+.search-wrap>button{right:3px}
+.scroll{overflow:auto;scrollbar-width:thin;scrollbar-color:#cbd5e0 transparent;overscroll-behavior:contain}
+#tree{flex:1;padding:0 10px 14px}
+.tree-row{border-radius:7px;height:38px;position:relative;display:flex;align-items:center;gap:1px;padding:0 9px 0 calc(3px + var(--level)*17px);isolation:isolate}
+.tree-row:hover{background:#f3f7f9}
+.tree-row.chosen{background:var(--pale);color:#006f6b}
+.tree-row.chosen:before{position:absolute;left:0;content:"";height:21px;width:3px;border-radius:3px;background:#0cae9d}
+.branch{position:absolute;top:0;bottom:0;width:10px;left:calc(13px + var(--indent)*17px);border-left:1px solid #dce4ed;z-index:-1}
+.branch.join:after{content:"";width:8px;position:absolute;top:18px;border-bottom:1px solid #dce4ed}
+.branch.end{bottom:19px}
+.twist{color:var(--dim);width:20px;height:26px;flex:none;border-radius:5px}
+.twist:hover{background:#dae6ef}
+.tree-pick{justify-content:flex-start;flex:1;gap:9px;min-width:0;height:100%;font-size:14px;font-weight:530}
+.tree-pick .mono{font-size:13.5px;font-weight:550}
+.chosen .tree-pick .mono{font-weight:700}
+.reading{margin-left:auto;color:var(--dim);font-weight:450;font-size:12px;display:flex;gap:5px;align-items:center}
+.chosen .reading{color:#087e77;font-weight:600}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex:none;background:currentColor}
+.tree-alert{margin-left:auto;color:var(--red)}
+.tree-alert.warn,.warning{color:var(--amber)}
+.tree-end{padding:12px 16px 16px;display:grid;gap:10px;border-top:1px solid var(--line)}
+.tree-end button{width:100%;height:36px}
+#overviewBtn{justify-content:space-between}
+#addBtn{color:var(--teal);border:1px dashed #a0c7c7;background:#f7fdfc}
+#addBtn:hover{background:var(--pale)}
+.inspector{background:var(--bg)}
+.inspector>.tool-head{padding:0 var(--pad);gap:8px;min-height:55px}
+.crumbs{color:var(--dim);overflow:auto;white-space:nowrap;scrollbar-width:none;font-size:13px}
+.crumbs button{font-size:13px;font-weight:500}
+.crumbs button:hover{color:var(--teal);text-decoration:underline}
+.crumbs b{color:var(--ink);font-weight:650}
+.inspector .group{gap:3px;flex:none}
+#formScroll{padding:0 var(--pad) 25px;scrollbar-gutter:auto;min-height:0}
+#formScroll>*{max-width:1040px;margin-inline:auto}
+.summary,.block{background:#fff;border:1px solid #dce4ec;border-radius:12px;box-shadow:0 2px 3px #263e5004}
+.summary{position:relative;isolation:isolate;min-height:166px;display:flex;flex-direction:column;justify-content:center;overflow:hidden;padding:19px clamp(18px,1.6vw,30px) 20px;background:linear-gradient(105deg,#fff 15%,#f4fbfc 62%,#e2f5f5 100%);border-color:#cfe1e6}
+.summary:before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(#178b9d16 1px,transparent 1px),linear-gradient(90deg,#178b9d16 1px,transparent 1px);background-size:18px 18px;mask-image:linear-gradient(90deg,transparent 35%,#000 90%)}
+.device-art{position:absolute;right:1%;width:40%;height:96%;top:2%;z-index:-1;overflow:visible}
+.summary .row{gap:12px;max-width:68%;flex-wrap:wrap}
+.summary h1{font-size:clamp(25px,2vw,33px);line-height:1.25;letter-spacing:-.7px;font-weight:700;overflow-wrap:anywhere;min-width:0}
+.state{gap:6px;font:600 11px/21px var(--mono);color:var(--green);background:#dbf6e9;border:1px solid #b4ead5;padding:0 8px;border-radius:20px}
+.state.fail{background:#ffedef;border-color:#f9c8cb;color:var(--red)}
+.state.warn{background:#fff3db;border-color:#efd4a3;color:#965907}
+.state.off{background:#eef2f7;border-color:#dce4ed;color:var(--dim)}
+.summary p{color:var(--sub);font-size:14px;margin-top:3px;max-width:62%}
+.metricbar{margin-top:19px;gap:0;max-width:65%}
+.metric{padding:0 clamp(12px,1.45vw,28px);border-left:1px solid #d9e4eb;line-height:1.3;min-width:0}
+.metric:first-child{padding-left:0;border-left:0}
+.metric:last-child{padding-right:0}
+.metric span{font-size:11.5px;color:var(--sub);display:block;margin-bottom:4px}
+.metric b{display:block;font-size:clamp(17px,1.5vw,23px);line-height:1.15;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.metric small{font-weight:500;font-size:12px;letter-spacing:0;color:#536781;margin-left:4px}
+.block{margin-top:15px;padding:18px clamp(16px,1.5vw,26px) 20px}
+.block .panel-title>.ico{color:var(--teal)}
+.block .spread+.fields,.block>.fields,.block>.flags,.block>.subitem{margin-top:16px}
+.field-key{font:12px var(--mono);color:var(--dim);font-weight:400}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 17px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field.full,.full{grid-column:1/-1}
+.field>span:first-child,.label{color:#354860;display:flex;align-items:baseline;gap:7px;font-size:13px;font-weight:600;flex-wrap:wrap}
+.boxed{position:relative;display:flex;align-items:center;min-width:0}
+.boxed .unit{position:absolute;right:12px;color:var(--dim);pointer-events:none;font-size:12px}
+.boxed input{padding-right:55px}
+.field input,.field select{font-size:14px}
+.field input.mono,.field select.mono{font-size:13.5px}
+.field .hint,.hint{font-size:12px;color:var(--dim);overflow-wrap:anywhere}
+.field .err{color:var(--red);font-size:12px;overflow-wrap:anywhere}
+.flagset{margin-top:16px;min-width:0}
+.flags{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin-top:9px}
+.flag{gap:7px;font:12px var(--mono);cursor:pointer;color:#3b4e65;min-height:22px;line-height:1.3}
+.flag:has(:checked){color:#006b65}
+.flag.unknown{color:var(--red);white-space:normal;overflow-wrap:anywhere;min-width:0}
+.caps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:9px 12px;margin-top:14px}
+.caps .flag{font-size:12.5px}
+.extra{border-top:1px solid var(--line);padding-top:14px;margin-top:15px}
+summary{list-style:none;display:flex;align-items:center;gap:7px;font-size:13px;color:var(--sub);font-weight:600}
+summary::-webkit-details-marker{display:none}
+details[open]>summary .ico{transform:rotate(90deg)}
+.extra .fields{margin-top:14px}
+.ref{background:#edf4f8;color:var(--sub);border-radius:5px;line-height:26px;padding:0 9px;font:13px/28px var(--mono)}
+button.ref{color:var(--teal)}
+button.ref:hover{background:#dff2f2}
+.inline-link{color:var(--teal);font-size:12px;font-weight:600;gap:5px}
+.inline-link:hover{text-decoration:underline}
+#formScroll .notice{margin-top:13px}
+.notice{color:var(--sub);font-size:13px;gap:9px;padding:11px 13px;border:1px solid var(--line);background:#fff;border-radius:8px;overflow-wrap:anywhere}
+.notice.warn{background:#fffaec;color:#885419;border-color:#f2dfbd}
+.notice.error{background:#fff6f6;color:var(--red);border-color:#f4d4d8}
+.empty{text-align:center;padding:30px 15px;color:var(--dim);overflow-wrap:anywhere;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.empty h2{color:var(--ink)}
+.empty .btn{margin-top:8px}
+#formScroll>.empty{margin-top:34px}
+
+.rightpane{border-left:1px solid #d6e0e8;position:relative}
+.codepane{flex:1;background:var(--code);color:#e2ebf8;position:relative;--code-font:13px;--code-line:22px;--gutter:47px}
+.codepane .tool-head{padding:0 13px 0 18px;background:#182c42;border-bottom:1px solid #2d4156}
+.codepane .panel-title{color:#f3f7fc;font-size:14px}
+.codepane .panel-title .ico{color:#76dfd1}
+.codepane .group{gap:3px}
+.segment{display:inline-flex;padding:3px;gap:1px;border-radius:7px;background:#0f1f32;margin-right:4px}
+.segment button{height:25px;color:#a6b7cd;border-radius:5px;font-size:12px;padding:0 10px;font-weight:500}
+.segment button[aria-pressed=true]{background:#354c62;color:#f3faff;font-weight:600}
+.segment button:hover:enabled{color:white}
+.editor{position:relative;flex:1;min-height:0;overflow:hidden}
+.edit-layer,#raw,#lines{font:var(--code-font)/var(--code-line) var(--mono);tab-size:2;font-variant-ligatures:none;white-space:pre;letter-spacing:0;word-spacing:0;overflow-wrap:normal;word-break:normal;direction:ltr;text-align:left}
+.edit-layer,#raw{position:absolute;inset:0;display:block;width:100%;height:100%;border-radius:0;padding:16px 18px 32px calc(var(--gutter) + 12px);margin:0;border:0;overflow:auto}
+.edit-layer{color:#cbd5e6;pointer-events:none;scrollbar-width:none}
+#raw{resize:none;background:transparent;caret-color:white;color:transparent;box-shadow:none;outline:none;scrollbar-width:thin;scrollbar-color:#405871 transparent}
+#raw::selection{color:transparent;background:#589adb4a}
+#raw:focus{box-shadow:inset 0 0 0 1px #46d6c455}
+#raw::placeholder{color:#90a6bf}
+#lines{position:absolute;pointer-events:none;left:0;top:0;bottom:0;min-width:var(--gutter);padding:16px 10px 32px 0;text-align:right;background:var(--code);color:#7990a9;font-size:12px;overflow:hidden;user-select:none}
+#lines .fault{color:#ff9b9b;font-weight:bold}
+#syntaxMark{position:absolute;background:#f4505a1c;border-left:2px solid #ff9393;height:var(--code-line);width:100%;pointer-events:none}
+.key{color:#80c7ff}.string{color:#8ce5c0}.number{color:#ffbf83}.literal{color:#dfb4ff}
+.codefoot{min-height:40px;flex-wrap:wrap;background:#172a40;border-top:1px solid #2b4057;color:#a9bdd3;padding:4px 15px;font-size:12px;flex:none}
+.codefoot button{gap:5px;color:#c5d4e6;font-weight:500}
+.codefoot button:hover:enabled{color:white}
+.codefoot .group{gap:14px}
+#badSource{display:flex;align-items:center;gap:8px;background:#572e3c;color:#ffd7de;padding:9px 14px;font-size:12px}
+#badSource button{text-decoration:underline}
+#findbar{display:flex;align-items:center;gap:5px;padding:7px 12px;background:#24394e}
+#findbar input{height:31px;font:13px var(--mono);color:var(--ink)}
+#findbar small{white-space:nowrap;min-width:50px;text-align:center}
+.checks{height:clamp(172px,25%,249px);flex:none;border-top:1px solid #d6e0e8;transition:height .16s}
+.checks.expanded{height:55%}
+.checks .tool-head{padding:0 14px 0 19px;min-height:50px;border-bottom:1px solid var(--line)}
+.checks h2{font-size:14px}
+.checks .group{gap:8px}
+#results{padding:0 17px 12px;flex:1}
+.tally{display:flex;gap:5px;align-items:center;font-size:12px;font-weight:550;color:var(--sub);padding:2px 5px;border-radius:5px}
+.tally .ico{color:var(--red)}
+.tally+.tally .ico{color:#cc820f}
+.tally[aria-pressed=true]{background:#e6eef6}
+.tally:disabled{opacity:1;color:#65758a}
+.tally:disabled .ico{opacity:.82}
+.tally:hover:enabled{background:#f2f6fa}
+.ok{margin-top:16px;background:#effaf6;border:1px solid #cceede;border-radius:9px;display:flex;align-items:center;gap:12px;padding:15px}
+.ok-icon{color:var(--green);line-height:1;display:grid;place-items:center}
+.ok strong{color:#096e52;font-size:14px;font-weight:650}
+.ok p{font-size:12px;color:#49736b;margin-top:3px}
+.verify-foot{display:flex;align-items:center;justify-content:space-between;color:var(--dim);font-size:12px;margin-top:13px;gap:10px}
+.issue{display:flex;align-items:start;white-space:normal;justify-content:flex-start;text-align:left;width:100%;padding:12px 1px;border-bottom:1px solid var(--line);font-size:13px;gap:9px;font-weight:500;overflow-wrap:anywhere}
+.issue>.ico{margin-top:2px}
+.issue small{display:block;color:var(--dim);margin-top:3px;font-size:11.5px}
+.issue:hover{color:var(--teal)}
+.statusbar{gap:17px;padding:0 18px;color:#596b80;font-size:11.5px;border-top:1px solid #dce4ed;background:#fdfefe}
+.statusbar button{gap:5px;font-size:12px;font-weight:500}
+.statusbar button:hover{color:var(--teal)}
+.statusbar .row{gap:5px}
+.statusbar .divider{height:14px;background:var(--line)}
+.statusbar .ico{color:#657d90}
+#statusHealth{color:var(--green)}
+#statusHealth .ico{color:inherit}
+#statusHealth.warning{color:var(--amber)}
+#diffBtn.changed{color:#985404}
+body.wide .workspace{grid-template-columns:1fr}
+body.wide .explorer,body.wide .inspector,body.wide .mobile-tabs{display:none}
+body.wide .codepane{--code-font:14px;--code-line:23px}
+body.wide .rightpane{display:flex}
+body.wide .checks:not(.expanded){height:175px}
+dialog{border:none;border-radius:15px;box-shadow:0 24px 100px #04162747;width:min(480px,94vw);max-width:none;max-height:90vh;max-height:90dvh;padding:0;color:var(--ink);overflow:hidden;background:white}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#0c1c3180;backdrop-filter:blur(2px)}
+dialog.large{width:min(920px,95vw)}
+.dialog-head{border-bottom:1px solid var(--line);padding:14px 20px;flex:none}
+.dialog-head h2{font-size:17px}
+#dialogBody{padding:20px 23px;overflow:auto;min-height:0}
+#dialogBody>p{line-height:1.8;color:var(--sub);overflow-wrap:anywhere}
+#dialogBody>p+*,#dialogBody>.fields+*,#dialogBody>.field+*,#dialogBody>h3+*{margin-top:14px}
+#dialogBody h3:not(:first-child){margin-top:20px}
+#dialogBody code{word-break:break-word;color:#126863;background:#ecf6f6;border-radius:4px;padding:1px 4px}
+#dialogError{color:var(--red);font-size:13px;padding:0 22px 14px}
+.dialog-actions{justify-content:flex-end;gap:9px;border-top:1px solid var(--line);padding:14px 21px;flex:none;flex-wrap:wrap}
+.dialog-actions:empty{display:none}
+.dialog-actions .btn{min-height:37px}
+.dialog-actions .push{margin-right:auto}
+.choices{display:grid;gap:8px}
+.choice{width:100%;padding:12px;justify-content:start;text-align:left;white-space:normal;gap:12px;border:1px solid var(--line);border-radius:9px}
+.choice:hover{background:#f6fbfb;border-color:#91c8c7}
+.choice>.ico:first-child{color:var(--teal)}
+.choice small{display:block;font-size:12px;font-weight:400;margin-top:2px;color:var(--dim)}
+#paste{font:13px/1.6 var(--mono);resize:vertical;height:39vh}
+.tablewrap{border:1px solid var(--line);border-radius:8px;max-height:52vh;overflow:auto}
+table{width:100%;border-spacing:0;text-align:left;font-size:13px;color:#354960}
+th,td{padding:10px 13px;vertical-align:middle;border-bottom:1px solid #e1e8ef;max-width:300px;overflow-wrap:anywhere}
+th{font-weight:600;font-size:12px;white-space:nowrap;background:#f1f5f8;color:var(--sub);position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+tr:hover td{background:#f7fbfc}
+td button{color:var(--teal);max-width:100%}
+td .state{width:max-content}
+.filterbar{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.filterbar select{width:auto;max-width:100%}
+.filterbar input{flex:1;min-width:130px}
+.filterbar input[type=checkbox]{flex:0 0 15px;min-width:15px}
+.filterbar span{font-size:13px;color:var(--dim)}
+.del,.ins{font:12px/1.65 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
+.del{color:#ad374a}.ins{color:#007956}
+.menu{position:fixed;z-index:8;min-width:202px;border:1px solid var(--line);border-radius:10px;padding:5px;background:white;box-shadow:0 8px 32px #0b243523;max-height:80dvh;overflow:auto}
+.menu button{width:100%;justify-content:flex-start;padding:9px 11px;border-radius:6px;gap:10px;font-size:13px;font-weight:500}
+.menu button:hover:enabled{background:#f0f5f8}
+.menu hr{border:none;border-top:1px solid var(--line);margin:5px}
+#dropZone{position:fixed;inset:14px;z-index:15;background:#effffbf5;color:#007970;border:2px dashed #1db09f;border-radius:15px;display:grid;place-items:center;font-size:18px;font-weight:700;pointer-events:none}
+#toast{position:fixed;z-index:20;bottom:47px;left:50%;transform:translateX(-50%);background:#102a3d;color:white;box-shadow:0 5px 20px #09192927;border-radius:9px;padding:12px 20px;width:max-content;max-width:min(90vw,660px);font-size:13px;overflow-wrap:anywhere;pointer-events:none}
+#toast:empty{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(min-width:1600px){.codepane{--code-font:14px;--code-line:24px}.summary{min-height:190px}.tree-row{height:41px}.branch.end{bottom:22px}.block{margin-top:19px;padding-block:21px 24px}}
+@media(max-width:1240px){
+  .workspace{grid-template-columns:224px minmax(0,1fr) minmax(349px,32vw)}
+  .tree-row{padding-right:6px}.tree-pick{gap:6px}.tree-pick .mono{font-size:13px}.reading{font-size:11px}
+  .summary{min-height:155px}.metric{padding:0 11px}.metricbar{max-width:68%}.metric b{font-size:18px}
+  .codepane{--code-font:12.5px;--code-line:21px;--gutter:39px}
+  .tool-head,.checks .tool-head,.codepane .tool-head{padding-inline:13px}
+  .brand .version{display:none}.topbar{gap:12px}
+  .field>span:first-child{gap:5px}.fields{gap:13px}
+  .flags{column-gap:11px}.flag{font-size:11.5px;gap:5px}
+}
+@media(max-width:1060px){
+  .workspace{grid-template-columns:minmax(0,1.3fr) minmax(344px,1fr)}
+  #app{grid-template-rows:56px 43px minmax(0,1fr) 28px}
+  body.wide #app{grid-template-rows:56px minmax(0,1fr) 28px}
+  .mobile-tabs{display:flex;background:white;border-bottom:1px solid var(--line);padding:0 12px;gap:15px}
+  .mobile-tabs button{padding:0 9px;height:100%;font-size:13px;color:var(--dim);border-bottom:2px solid transparent;border-radius:0}
+  .mobile-tabs button[aria-pressed=true]{border-color:var(--teal);color:var(--teal)}
+  body:not([data-mobile=tree]) .explorer,body[data-mobile=tree] .inspector{display:none}
+  .topbar .divider,.topbar .file-actions span,.topbar #sampleTag,.statusbar .optional{display:none}
+  .btn-dark,#save{padding:0 11px}.topbar .file-actions{gap:6px}
+  .tree-end{grid-template-columns:1fr 1fr}
+  .wide .workspace{grid-template-columns:1fr}
+}
+@media(min-width:801px) and (max-width:1060px){
+  [data-mobile-tab=code]{display:none}
+}
+@media(max-width:800px){
+  .workspace{display:flex;position:relative}
+  .workspace>*{flex:1;max-width:100%}
+  body:not([data-mobile=code]):not(.wide) .rightpane,body[data-mobile=code] .inspector{display:none}
+  .brand strong{font-size:18px}.brand svg{width:28px}.brand{gap:7px}
+  .topbar{padding:0 12px;gap:5px}.file-select{max-width:34vw;gap:5px}
+  #filename{font-size:12px}
+  .topbar [data-action=help],.topbar .file-select>.ico:first-child{display:none}
+  .statusbar{gap:10px;padding:0 12px}
+  .statusbar .minor,.statusbar .divider{display:none}
+  .mobile-tabs{justify-content:space-around;padding:0;gap:0}
+  .mobile-tabs button{flex:1}
+  .codeside{display:flex}
+  .inspector>.tool-head{min-height:48px}
+  .summary{min-height:160px}
+  .codepane{--code-font:13px}
+  .checks{height:clamp(155px,29%,210px)}
+  #results{padding:0 12px 10px}.ok{margin-top:11px;padding:11px}
+}
+@media(max-width:540px){
+  :root{--pad:12px}
+  .brand strong{display:none}.topbar .tool{min-width:27px}
+  .btn-dark,#save{width:35px;height:33px;padding:0}
+  .topbar .group{gap:1px}.topbar .file-actions{gap:6px}
+  .file-select{max-width:none;padding:0 3px;flex:1}
+  #filename{font-size:13px}
+  .topbar>.fill{display:none}
+  .summary{padding:15px;min-height:151px}.summary h1{font-size:24px}
+  .summary .row{gap:7px}.device-art{width:38%;right:1%}
+  .summary p{font-size:12px}
+  .metricbar{margin-top:17px}
+  .metric{padding:0 9px}.metric b{font-size:16px}.metric small{font-size:10px;margin-left:2px}.metric span{font-size:10px}
+  .state{font-size:10px;padding:0 6px}
+  .block{padding:15px 14px;margin-top:12px}
+  .field>span:first-child{font-size:12px}.field-key{font-size:11px}
+  .field input,.field select{font-size:14px}
+  .fields{gap:12px}.fields.long{grid-template-columns:1fr}
+  .caps{grid-template-columns:1fr}
+  .statusbar{font-size:11px}.statusbar button{font-size:11px}
+  .codepane .tool-head{min-height:45px}.codepane .segment button{padding:0 8px}
+  .checks .tool-head{min-height:42px}.checks .group{gap:3px}
+  .dialog-actions,#dialogBody,.dialog-head{padding:14px}
+  .tablewrap{max-height:50dvh}
+  .tree-end{padding:10px 12px}
+}
+@media(max-width:375px){
+  .summary .metric{padding-right:6px}.metricbar{max-width:78%}.device-art{width:32%;right:1%;top:-4%}
+  .topbar{padding-inline:8px}.statusbar .tiny,.codepane .panel-title .ico{display:none}
+  .tool-head .tally{font-size:11px;padding-inline:2px}.checks .tool-head{padding-inline:8px}
+}
+@media(max-height:530px){
+  .checks:not(.expanded),body.wide .checks:not(.expanded){height:52px}
+  .checks.expanded{height:63%}
+  .checks .tool-head,.codepane .tool-head{min-height:40px}
+  .codefoot{min-height:30px}
+  .tree-end{padding-block:6px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media(forced-colors:active){#raw{color:CanvasText}.edit-layer{visibility:hidden}.tree-row.chosen{outline:2px solid Highlight}}
+</style>
+</head>
+<body data-mobile="form">
+<div id="app">
+<header class="topbar">
+  <div class="brand" aria-label="OID Studio ONLPv2">
+    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <path d="M4 11 18 3l14 8-14 8z" stroke="#53ebce" stroke-width="3.1" stroke-linejoin="round"/>
+      <path d="m4 18 14 8 14-8M4 25l14 8 14-8" stroke="#e2fffb" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <strong>OID Studio</strong><span class="version">ONLPv2</span>
+  </div>
+  <i class="divider"></i>
+  <button class="file-select" id="fileMenu" data-action="fileMenu" aria-haspopup="true" aria-label="ファイルメニュー" title="ファイルメニュー">
+    <i data-icon="file"></i><span id="filename" class="truncate"></span><span id="dirty" title="未保存の変更" hidden></span><span id="sampleTag">サンプル</span><i data-icon="down" data-size="15"></i>
+  </button>
+  <div class="fill"></div>
+  <div class="group">
+    <button class="tool" id="undo" data-action="undo" title="元に戻す (Ctrl+Z)" aria-label="元に戻す"><i data-icon="undo"></i></button>
+    <button class="tool" id="redo" data-action="redo" title="やり直す (Ctrl+Shift+Z)" aria-label="やり直す"><i data-icon="redo"></i></button>
+    <button class="tool" data-action="help" title="使い方と検証ルール" aria-label="ヘルプ"><i data-icon="help"></i></button>
+  </div>
+  <i class="divider"></i>
+  <div class="group file-actions">
+    <button class="btn-dark" data-action="open" id="open" title="JSON ファイルを開く (Ctrl+O)" aria-label="開く"><i data-icon="folder"></i><span>開く</span></button>
+    <button class="btn" data-action="save" id="save" title="ファイル全体をダウンロード (Ctrl+S)" aria-label="JSON を保存"><i data-icon="download"></i><span>JSON を保存</span></button>
+  </div>
+</header>
+<nav class="mobile-tabs" aria-label="表示切り替え">
+  <button data-mobile-tab="tree"><i data-icon="tree"></i>ツリー</button>
+  <button data-mobile-tab="form"><i data-icon="sliders"></i>編集</button>
+  <button data-mobile-tab="code"><i data-icon="code"></i>JSON・検証</button>
+</nav>
+<main class="workspace">
+  <aside class="explorer" aria-label="OID ツリー">
+    <div class="tool-head">
+      <h2 class="panel-title">OID ツリー <span class="count" id="nodeCount"></span></h2>
+      <div class="group">
+        <button class="tool" data-action="fold" id="fold" aria-label="すべて折りたたむ" title="すべて折りたたむ"><i data-icon="fold"></i></button>
+        <button class="tool" data-action="add" id="treeAdd" title="OID を追加" aria-label="OID を追加"><i data-icon="plus" data-size="20"></i></button>
+      </div>
+    </div>
+    <div class="search-wrap">
+      <i data-icon="search" data-size="16"></i><input type="text" id="search" aria-label="OID を検索" placeholder="OID・説明を検索" autocomplete="off" spellcheck="false">
+      <kbd id="searchKbd">/</kbd><button class="tool" data-action="clearSearch" id="clearSearch" hidden aria-label="検索をクリア"><i data-icon="x" data-size="15"></i></button>
+    </div>
+    <div class="scroll" id="tree"></div>
+    <div class="tree-end">
+      <button class="btn flat" id="overviewBtn" data-action="overview"><span class="row"><i data-icon="table"></i>構成一覧</span><i data-icon="expand" data-size="15"></i></button>
+      <button class="btn" id="addBtn" data-action="add"><i data-icon="plus"></i>OID を追加</button>
+    </div>
+  </aside>
+  <section class="inspector" aria-label="OID 編集">
+    <div class="tool-head">
+      <nav class="crumbs" id="crumbs" aria-label="現在の OID"></nav>
+      <div class="group" id="nodeTools">
+        <button class="tool" data-action="duplicate" aria-label="複製" title="この OID を複製" id="cloneBtn"><i data-icon="duplicate"></i></button>
+        <button class="tool" data-action="nodeMenu" aria-label="OID の操作" aria-haspopup="true" title="OID の操作" id="nodeMenu"><i data-icon="more" data-size="21"></i></button>
+      </div>
+    </div>
+    <div class="scroll" id="formScroll"></div>
+  </section>
+  <aside class="rightpane" aria-label="JSON と検証">
+    <section class="codepane" aria-label="JSON エディタ">
+      <div class="tool-head">
+        <h2 class="panel-title"><i data-icon="code" data-size="19"></i>JSON</h2>
+        <div class="group">
+          <div class="segment" aria-label="編集範囲">
+            <button data-action="scopeNode" id="scopeNode">選択中</button>
+            <button data-action="scopeAll" id="scopeAll">全体</button>
+          </div>
+          <button class="tool" data-action="copy" title="表示中の JSON をコピー" aria-label="JSON をコピー"><i data-icon="copy" data-size="16"></i></button>
+          <button class="tool" data-action="expand" id="expandBtn" title="エディタを拡大" aria-label="エディタを拡大"><i data-icon="expand" data-size="16"></i></button>
+        </div>
+      </div>
+      <div id="findbar" hidden>
+        <input id="find" aria-label="JSON 内を検索" placeholder="JSON 内を検索" spellcheck="false"><small id="matchCount"></small>
+        <button class="tool" data-action="findPrev" aria-label="前の一致"><i data-icon="up"></i></button>
+        <button class="tool" data-action="findNext" aria-label="次の一致"><i data-icon="down"></i></button>
+        <button class="tool" data-action="findClose" aria-label="検索を閉じる"><i data-icon="x"></i></button>
+      </div>
+      <div class="editor">
+        <div id="syntaxMark" hidden></div>
+        <pre id="highlight" class="edit-layer" aria-hidden="true"></pre>
+        <textarea id="raw" spellcheck="false" wrap="off" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="JSON ソース" placeholder="ここに OID JSON を貼り付けてください"></textarea>
+        <pre id="lines" aria-hidden="true"></pre>
+      </div>
+      <div id="badSource" hidden><span class="fill"></span><button data-action="revertRaw">編集を戻す</button></div>
+      <div class="codefoot">
+        <span id="cursor">行 1, 列 1</span>
+        <div class="group">
+          <button data-action="find" title="JSON 内を検索 (Ctrl+F)" aria-label="JSON 内を検索"><i data-icon="search" data-size="15"></i></button>
+          <button data-action="format" title="JSON を整形 (Shift+Alt+F)" id="format"><i data-icon="align" data-size="15"></i>整形</button>
+        </div>
+      </div>
+    </section>
+    <section class="checks" id="checks" aria-label="検証結果">
+      <div class="tool-head">
+        <h2 class="panel-title"><i data-icon="shield"></i>検証結果</h2>
+        <div class="group">
+          <button class="tally" data-action="errors" id="errors" title="エラーを絞り込む"><i data-icon="error" data-size="15"></i>エラー <b>0</b></button>
+          <button class="tally" data-action="warnings" id="warnings" title="警告を絞り込む"><i data-icon="warning" data-size="15"></i>警告 <b>0</b></button>
+          <button class="tool" id="expandChecks" data-action="expandChecks" aria-label="検証結果を広げる" title="検証結果を広げる"><i data-icon="up"></i></button>
+        </div>
+      </div>
+      <div id="results" class="scroll"></div>
+    </section>
+  </aside>
+</main>
+<footer class="statusbar">
+  <button id="statusHealth" data-action="validation"></button>
+  <span class="divider"></span>
+  <button id="diffBtn" data-action="diff" title="読み込み時との差分を表示"><i data-icon="diff" data-size="14"></i><span>変更なし</span></button>
+  <div class="fill"></div>
+  <span id="formatTag" class="minor"></span>
+  <span id="size"></span><span class="optional">UTF-8</span>
+  <span class="divider"></span>
+  <button data-action="help" title="使い方と検証ルール"><i data-icon="lock" data-size="13"></i><span class="tiny">ローカル処理</span></button>
+</footer>
+</div>
+<input id="picker" type="file" accept=".json,application/json,text/plain" hidden>
+<datalist id="parents"></datalist>
+<div id="menu" class="menu" hidden></div>
+<dialog id="dialog" aria-labelledby="dialogTitle">
+  <header class="dialog-head"><h2 id="dialogTitle"></h2><button class="tool" data-action="close" aria-label="閉じる"><i data-icon="x"></i></button></header>
+  <div id="dialogBody" class="scroll"></div>
+  <div id="dialogError" role="alert" hidden></div>
+  <footer id="dialogActions" class="dialog-actions"></footer>
+</dialog>
+<div id="dropZone" hidden>JSON ファイルをドロップして開く</div>
+<div id="toast" role="status"></div>
+<div class="sr" id="live" aria-live="polite"></div>
+<script>
+'use strict';
+(() => {
+const $ = id => document.getElementById(id);
+const esc = value => String(value).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isObj = x => x !== null && typeof x === 'object' && !Array.isArray(x);
+const has = (x,k) => x != null && Object.prototype.hasOwnProperty.call(x,k);
+const list = x => Array.isArray(x) ? x : [];
+const str = x => typeof x === 'string' ? x : '';
+const byteSize = s => new TextEncoder().encode(s).length;
+const capText = (s,n=90) => s.length > n ? s.slice(0,n)+'…' : s;
+const intFmt = new Intl.NumberFormat('en-US',{maximumFractionDigits:3});
+const fmt = n => Number.isFinite(n) ? intFmt.format(n) : '—';
+const units = (v,u) => Number.isFinite(v) ? fmt(v/1000)+' '+u : '—';
+const mobile = () => matchMedia('(max-width:800px)').matches;
+const compact = () => matchMedia('(max-width:1060px)').matches;
+const raw = $('raw');
+const icons = {
+  file:'M6 3h8l5 5v13H5V3z M14 3v6h5 M9 12l-2 2 2 2m5-4 2 2-2 2',
+  folder:'M3 18V5a1 1 0 0 1 1-1h6l2 3h7a1 1 0 0 1 1 1v2 M3 19l2-8h17l-2 8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z',
+  download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+  undo:'M3 10h11a6 6 0 0 1 0 12h-3M8 5l-5 5 5 5',
+  redo:'M21 10H10a6 6 0 0 0 0 12h3M16 5l5 5-5 5',
+  help:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2m0 3v.1',
+  down:'m6 9 6 6 6-6', up:'m6 15 6-6 6 6', right:'m9 6 6 6-6 6',
+  tree:'M4 3h6v6H4zM14 15h6v6h-6zM7 9v9h7M14 3h6v6h-6zM7 12h5V6h2',
+  search:'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0 M16 16l5 5',
+  fold:'M7 3l5 5 5-5M7 21l5-5 5 5M5 12h14', unfold:'M7 8l5-5 5 5M7 16l5 5 5-5M5 12h14',
+  plus:'M12 5v14M5 12h14', x:'M6 6l12 12M6 18 18 6',
+  copy:'M9 9h12v12H9zM5 15H3V3h12v2', duplicate:'M9 9h12v12H9zM5 15H3V3h12v2M12 15h6m-3-3v6',
+  more:'M5 12h.01M12 12h.01M19 12h.01',
+  code:'m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18',
+  expand:'M4 9V4h5m6 0h5v5M4 15v5h5m11-5v5h-5', shrink:'M9 4v5H4m16 0h-5V4M4 15h5v5m6 0v-5h5',
+  shield:'m12 2 8 3v6c0 6-5 9-8 11-3-2-8-5-8-11V5zM8.5 12l2.5 2.5 5-5',
+  check:'m5 12 4.5 4.5L19 7', ok:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M7.5 12l3 3 6-6',
+  error:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9l6 6M9 15l6-6',
+  warning:'M10.5 4a1.75 1.75 0 0 1 3 0l8 14a1.75 1.75 0 0 1-1.5 2.5H4A1.75 1.75 0 0 1 2.5 18zM12 9v5m0 3v.1',
+  align:'M4 5h16M8 10h12M8 15h9M4 20h11',
+  table:'M3 4h18v16H3zM3 9h18M3 14.5h18M10 9v11',
+  sliders:'M3 7h4m5 0h9M3 17h9m5 0h4M12 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0m5 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0',
+  info:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 11v6m0-10v.5',
+  diff:'M6 6v8a4 4 0 0 0 4 4h5M18 18v-7a5 5 0 0 0-5-5h-2M8 5a2 2 0 1 1-4 0 2 2 0 0 1 4 0M20 19a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
+  lock:'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4m-4 4v2',
+  trash:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
+  paste:'M9 5H5v16h14V5h-4M9 3h6v4H9zM9 12h6m-6 4h4',
+  fan:'M14 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0 M10 11C4 8 7 2 12 2c3 0 3 2 1 4s-1 3 0 4M13 10c3-6 9-3 9 2 0 3-2 3-4 1s-3-1-4 0M14 13c6 3 3 9-2 9-3 0-3-2-1-4s1-3 0-4M11 14c-3 6-9 3-9-2 0-3 2-3 4-1s3 1 4 0',
+  thermal:'M9 5a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0zM12 9v9m-1-1a1 1 0 1 1 2 0 1 1 0 1 1-2 0M18 6h2m-2 4h1',
+  psu:'M3 5h18v14H3zM13 8l-4 5h6l-4 4',
+  led:'M9 17h6M10 21h4M8 14a6.5 6.5 0 1 1 8 0l-1 3H9z',
+  chassis:'M3 4h18v6H3zM3 14h18v6H3zM6 7h.5M6 17h.5M11 7h7m-7 10h7',
+  module:'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m14 0h3M2 15h3m14 0h3',
+  sfp:'M4 5h16v11h-4v3H8v-3H4zM8 8v4m4-4v4m4-4v4',
+  generic:'M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10',
+  flags:'M5 22V4c5-5 9 5 15 0v11c-6 5-10-5-15 0'
+};
+const icon = (name,size=17,color='currentColor') => `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="${name==='more'?3.3:1.8}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[name]||icons.generic}"/></svg>`;
+document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon,el.dataset.size));
+
+
+// ONLPv2 definitions from onlp/module/auto/onlp.yml, inc/onlp/oids.h and src/*_info_from_json.
+const types = ['chassis','module','thermal','fan','psu','led','sfp','generic'];
+const names = {chassis:'シャーシ',module:'モジュール',thermal:'温度センサー',fan:'ファン',psu:'電源ユニット',led:'LED',sfp:'SFP',generic:'汎用機器'};
+const colors = {chassis:'#435879',fan:'#008c85',thermal:'#da711c',psu:'#7758c9',led:'#bc860b',module:'#3670ae',sfp:'#256ea0',generic:'#586e84'};
+const statusFlags = ['PRESENT','OPERATIONAL','FAILED','UNPLUGGED'];
+const modes = ['OFF','AUTO','AUTO_BLINKING','CHAR',...['RED','ORANGE','YELLOW','GREEN','BLUE','PURPLE'].flatMap(c=>[c,c+'_BLINKING'])];
+const ledColors = {RED:'#dc4254',ORANGE:'#ed8424',YELLOW:'#eeb929',GREEN:'#12ad72',BLUE:'#3289e2',PURPLE:'#9564cc',OFF:'#93a4b6',AUTO:'#008c85',CHAR:'#0a929c'};
+const caps = {
+  fan:['GET_RPM','SET_RPM','GET_PERCENTAGE','SET_PERCENTAGE','GET_DIR','SET_DIR'],
+  thermal:['GET_TEMPERATURE','GET_WARNING_THRESHOLD','GET_ERROR_THRESHOLD','GET_SHUTDOWN_THRESHOLD'],
+  psu:['GET_TYPE','GET_VIN','GET_VOUT','GET_IIN','GET_IOUT','GET_PIN','GET_POUT'],
+  led:modes
+};
+// [Japanese label, unit or enumeration, matching capability]
+const specs = {
+  fan:{rpm:['回転数','RPM','GET_RPM'],percentage:['回転率','%','GET_PERCENTAGE'],dir:['風向',['F2B','B2F','UNKNOWN'],'GET_DIR'],model:['型番'],serial:['シリアル番号']},
+  thermal:{mcelsius:['現在温度','m°C','GET_TEMPERATURE'],'warning-threshold':['警告しきい値','m°C','GET_WARNING_THRESHOLD'],'error-threshold':['エラーしきい値','m°C','GET_ERROR_THRESHOLD'],'shutdown-threshold':['停止しきい値','m°C','GET_SHUTDOWN_THRESHOLD']},
+  psu:{type:['電源タイプ',['AC','DC12','DC48'],'GET_TYPE'],mvin:['入力電圧','mV','GET_VIN'],mvout:['出力電圧','mV','GET_VOUT'],miin:['入力電流','mA','GET_IIN'],miout:['出力電流','mA','GET_IOUT'],mpin:['入力電力','mW','GET_PIN'],mpout:['出力電力','mW','GET_POUT'],model:['型番'],serial:['シリアル番号']},
+  led:{mode:['点灯モード',modes],character:['表示文字']},
+  sfp:{type:['トランシーバー',['SFP','QSFP','SFP28','QSFP28']]}
+};
+const headerKeys = ['id','description','poid','coids','status'];
+const refColors = (mode) => ledColors[str(mode).split('_')[0]] || '#8195ab';
+function oid(value){
+  const m=/^([a-z]+|[A-Z]+)-(\d+)$/.exec(str(value));
+  if(!m) return null;
+  const type=m[1].toLowerCase(),id=Number(m[2]),t=types.indexOf(type)+1;
+  if(!t||id>0xffffff) return null;
+  return {type,id,key:type+'-'+id,hex:'0x'+(t*0x1000000+id).toString(16).padStart(8,'0').toUpperCase()};
+}
+const norm = v => oid(v)?.key || str(v);
+const typeName = v => types.find(t=>t===str(v).split('-')[0].toLowerCase());
+function template(type,id,description,poid=null){
+  const hdr={id,description:description||null,poid,coids:[],status:['PRESENT']};
+  const fields={
+    fan:{caps:['GET_DIR','SET_PERCENTAGE','GET_RPM','GET_PERCENTAGE'],dir:'F2B',rpm:7600,percentage:42},
+    thermal:{caps:[...caps.thermal],mcelsius:32000,'warning-threshold':45000,'error-threshold':55000,'shutdown-threshold':60000},
+    psu:{caps:['GET_TYPE','GET_VOUT','GET_IOUT','GET_POUT'],type:'AC',mvout:12000,miout:9000,mpout:108000},
+    led:{caps:['OFF','GREEN','ORANGE','RED'],mode:'GREEN'},
+    sfp:{type:'SFP'}
+  };
+  return {hdr,...fields[type]};
+}
+function demo(){
+  const box=template('chassis','chassis-1','Network Switch');
+  box.hdr.status.push('OPERATIONAL');
+  function child(parent,id,name,props){
+    parent.hdr.coids.push(id);
+    parent.coids??={};
+    return parent.coids[id]={...template(oid(id).type,id,name,parent.hdr.id),...props};
+  }
+  [7600,7400,7550,7500].forEach((rpm,i)=>child(box,'fan-'+(i+1),'Chassis Fan '+(i+1),{rpm,percentage:[42,41,42,42][i]}));
+  [38500,34200,31600].forEach((mcelsius,i)=>child(box,'thermal-'+(i+1),['CPU Core','Air Inlet','Air Outlet'][i],{mcelsius}));
+  const psu=child(box,'psu-1','Power Supply 1',{});
+  child(psu,'fan-5','PSU Fan 1',{rpm:4800,percentage:26});
+  child(psu,'thermal-4','PSU Sensor 1',{mcelsius:27000});
+  child(box,'psu-2','Power Supply 2',{mpout:96000,miout:8000});
+  child(box,'led-1','System LED',{});
+  child(box,'led-2','Locator LED',{caps:['OFF','BLUE'],mode:'BLUE'});
+  return box;
+}
+
+// The path index uses JSON Pointers. Retain spans for source navigation and duplicate keys.
+// Keep numeric tokens that JavaScript cannot serialize faithfully as raw JSON numbers.
+const ptr = (p,k)=>p+'/'+String(k).replaceAll('~','~0').replaceAll('/','~1');
+const unptr = k=>k.replaceAll('~1','/').replaceAll('~0','~');
+const pathName = p=>'$'+p.split('/').slice(1).map(unptr).map(k=>/^\d+$/.test(k)?'['+k+']':/^[A-Za-z_]\w*$/.test(k)?'.'+k:'['+JSON.stringify(k)+']').join('');
+function pos(text,index){
+  const prev=text.slice(0,Math.max(0,index));
+  return {line:prev.split('\n').length,col:prev.length-prev.lastIndexOf('\n')};
+}
+class NumericToken {
+  constructor(source){ this.source=source; }
+  toString(){return this.source}
+}
+function parse(text){
+  let i=0;
+  const index=new Map(),duplicates=[];
+  const space=/[ \r\n\t]*/y, number=/-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/y;
+  function skip(){space.lastIndex=i;space.exec(text);i=space.lastIndex}
+  function fail(message,at=i){throw Object.assign(new SyntaxError(message),{at})}
+  function string(){
+    const start=i++;
+    while(i<text.length){
+      const c=text[i++];
+      if(c==='"') return JSON.parse(text.slice(start,i));
+      if(c==='\\'){
+        const ch=text[i++];
+        if(ch==='u'){
+          if(!/^[a-f0-9]{4}$/i.test(text.slice(i,i+4)))fail('Unicode エスケープには16進数4桁が必要です。',i);
+          i+=4;
+        }else if(!ch||!'"\\/bfnrt'.includes(ch)) fail('無効なエスケープ文字です。',i-1);
+      }else if(c<' ')fail('文字列内の改行や制御文字はエスケープしてください。',i-1);
+    }
+    fail('文字列を閉じる " がありません。');
+  }
+  function value(p,depth){
+    if(depth>160)fail('入れ子が深すぎます。160 階層以内にしてください。');
+    skip();
+    const start=i, c=text[i];
+    let v;
+    if(c==='{'||c==='['){
+      const obj=c==='{',end=obj?'}':']';
+      v=obj?Object.create(null):[];
+      i++;skip();
+      if(text[i]!==end){
+        while(true){
+          let k=v.length,keyAt=i;
+          if(obj){
+            if(text[i]!=='"')fail('キーをダブルクォートで囲んでください。');
+            k=string();skip();
+            if(text[i]!==':')fail('キーの後に「:」が必要です。');
+            i++;
+            if(has(v,k))duplicates.push({p:ptr(p,k),at:keyAt,k});
+          }
+          v[k]=value(ptr(p,k),depth+1);
+          skip();
+          if(text[i]===end)break;
+          if(text[i]!==',')fail('「,」または「'+end+'」が必要です。');
+          i++;skip();
+          if(text[i]===end)fail('最後の要素の後に余分なカンマがあります。',i-1);
+        }
+      }
+      i++;
+    }else if(c==='"')v=string();
+    else if(text.startsWith('true',i)){v=true;i+=4}
+    else if(text.startsWith('false',i)){v=false;i+=5}
+    else if(text.startsWith('null',i)){v=null;i+=4}
+    else{
+      number.lastIndex=i;
+      const match=number.exec(text);
+      if(!match)fail('JSON の値を入力してください。文字列は " で囲みます。');
+      i=number.lastIndex;
+      const s=match[0];v=Number(s);
+      if(!Number.isFinite(v)||(!Number.isSafeInteger(v)&&Number.isInteger(v))||(v===0&&/[1-9]/.test(s.split(/e/i)[0]))||
+        (s.replace(/\D/g,'').length>15 && String(v)!==s))v=new NumericToken(s);
+    }
+    index.set(p,{start,end:i});
+    return v;
+  }
+  try{
+    skip();
+    if(i===text.length)fail('ファイルが空です。OID JSON を入力してください。',0);
+    const root=value('',0);
+    skip();if(i!==text.length)fail('末尾に余分な文字があります。JSON は1つにまとめてください。');
+    return {root,index,duplicates};
+  }catch(err){
+    if(!(err instanceof SyntaxError))throw err;
+    return {error:{msg:err.message,at:err.at||0},index:new Map(),duplicates:[]};
+  }
+}
+const record = x => isObj(x)&&!(x instanceof NumericToken);
+function pretty(value,level=0){
+  if(value instanceof NumericToken)return value.source;
+  if(value===null||typeof value!=='object')return JSON.stringify(value);
+  const arr=Array.isArray(value), start=arr?'[':'{', end=arr?']':'}', entries=Object.entries(value);
+  if(!entries.length)return start+end;
+  if(arr&&entries.length===1&&typeof value[0]==='string')return '['+JSON.stringify(value[0])+']';
+  const pad='  '.repeat(level);
+  return start+'\n'+entries.map(([k,v])=>pad+'  '+(arr?'':JSON.stringify(k)+': ')+pretty(v,level+1)).join(',\n')+'\n'+pad+end;
+}
+function reqField(node,k){
+  const {value:v,type}=node;
+  if(type==='led')return k==='mode'||(k==='character'&&v.mode==='CHAR');
+  const cap=specs[type]?.[k]?.[2];
+  return !!cap&&list(v.caps).includes(cap);
+}
+
+
+// A serialized OID can contain both hdr.coids (an ID table) and coids (nested payloads).
+// A nonrecursive dump may intentionally contain references to OIDs outside the document.
+function analyze(text){
+  const doc=parse(text),nodes=[],roots=[],byId=new Map(),byPath=new Map(),issues=[];
+  Object.assign(doc,{nodes,roots,byId,byPath,issues,format:'JSON'});
+  function report(n,p,msg,severity='error',at){
+    const issue={p,msg,severity,node:n?.p??null,at};
+    issues.push(issue);
+    if(n)n.issues.push(issue);
+  }
+  if(doc.error){report(null,'',doc.error.msg,'error',doc.error.at);return doc}
+  function visit(value,p,parent,key,container){
+    if(!record(value)){report(parent,p,'OID 本体はオブジェクトで指定してください。');return}
+    const flat=!has(value,'hdr')&&has(value,'id');
+    const h=flat?value:record(value.hdr)?value.hdr:Object.create(null);
+    const hp=flat?p:ptr(p,'hdr'), id=str(h.id),ident=oid(id);
+    const type=ident?.type||typeName(id)||typeName(key);
+    const headerOnly=flat&&Object.keys(value).every(k=>headerKeys.includes(k));
+    const n={p,hp,h,value,flat,headerOnly,id,type,ident,parent,key,container,children:[],issues:[],index:nodes.length};
+    n.label=id||(typeof key==='string'?key:'ID 未設定');
+    nodes.push(n);byPath.set(p,n);(parent?parent.children:roots).push(n);
+    const err=(k,msg)=>report(n,ptr(p,k),msg);
+    const warn=(k,msg)=>report(n,ptr(p,k),msg,'warn');
+    const hd=(k,msg,sev)=>report(n,ptr(hp,k),msg,sev);
+    function checkFlags(a,path,allowed){
+      if(!Array.isArray(a)){report(n,path,'文字列の配列で指定してください。');return}
+      const seen=new Set();
+      a.forEach((flag,i)=>{
+        if(!allowed.includes(flag))report(n,ptr(path,i),'未定義のフラグです。'+capText(JSON.stringify(flag),54));
+        else if(seen.has(flag))report(n,ptr(path,i),flag+' が重複しています。','warn');
+        seen.add(flag);
+      });
+    }
+    if(!flat&&!record(value.hdr))err('hdr','hdr オブジェクトが必要です。');
+    else if(!ident)hd('id','OID は fan-1 などの種別と 0〜16777215 の整数で指定してください。');
+    if(ident){
+      if(byId.has(ident.key)){
+        hd('id',id+' が重複しています。先に出現した位置は '+pathName(byId.get(ident.key).hp)+'.id です。');
+      }else byId.set(ident.key,n);
+      if(type==='chassis'&&ident.id!==1)hd('id','ONLPv2 の標準シャーシは chassis-1 です。','warn');
+      if(typeof key==='string'&&norm(key)!==ident.key)hd('id','格納キー「'+capText(key)+'」と OID が一致しません。');
+    }
+    if(h.description!=null){
+      if(typeof h.description!=='string')hd('description','説明は文字列または null で指定してください。');
+      else if(h.description.includes('\0'))hd('description','説明に NUL 文字を含めることはできません。');
+      else if(byteSize(h.description)>=128)hd('description','説明は UTF-8 で127バイトまでです。超過分は切り詰められます。','warn');
+    }
+    if(h.poid!=null){
+      if(!oid(h.poid))hd('poid','親 OID は有効な OID 文字列または null で指定してください。');
+      else if(norm(h.poid)===norm(id))hd('poid','自分自身を親にはできません。');
+      else if(parent&&norm(parent.id)!==norm(h.poid))hd('poid','親 OID が格納先 '+parent.label+' と一致しません。');
+    }
+    if(has(h,'status')){
+      checkFlags(h.status,ptr(hp,'status'),statusFlags);
+      const flags=list(h.status);
+      if(flags.includes('OPERATIONAL')&&(flags.includes('FAILED')||flags.includes('UNPLUGGED')||!flags.includes('PRESENT')))
+        hd('status','OPERATIONAL と他の状態の組み合わせを確認してください。','warn');
+    }
+    if(has(h,'coids')){
+      if(!Array.isArray(h.coids))hd('coids','子 OID の一覧は文字列の配列で指定してください。');
+      else{
+        if(h.coids.length>256)hd('coids','子 OID は最大256件です。');
+        const seen=new Set();
+        h.coids.forEach((c,i)=>{
+          const cp=ptr(ptr(hp,'coids'),i);
+          if(!oid(c))report(n,cp,'無効な子 OID です。');
+          else if(norm(c)===norm(id))report(n,cp,'自分自身を子にはできません。');
+          else if(seen.has(norm(c)))report(n,cp,'子 OID '+c+' が重複しています。');
+          seen.add(norm(c));
+        });
+      }
+    }
+    if(!flat){
+      for(const k of Object.keys(h))if(!headerKeys.includes(k))hd(k,'標準ヘッダーにないキー「'+capText(k)+'」を保持します。','warn');
+    }
+    if(!headerOnly&&type){
+      if(caps[type]){
+        if(!has(value,'caps'))err('caps',type+' には caps 配列が必要です。機能がなければ [] を指定します。');
+        else checkFlags(value.caps,ptr(p,'caps'),caps[type]);
+      }
+      const fields=specs[type]||{};
+      for(const [k,[label,unit,cap]] of Object.entries(fields)){
+        const v=value[k],required=reqField(n,k);
+        if(!has(value,k)){
+          if(required)report(n,ptr(p,k),(cap?cap+' に対応する ':'')+k+'（'+label+'）が必要です。',type==='psu'&&k==='type'?'warn':'error');
+          continue;
+        }
+        if(Array.isArray(unit)){
+          if(!unit.includes(v))err(k,label+' は '+unit.join(' / ')+' から選んでください。');
+        }else if(unit){
+          if(!Number.isInteger(v)||v< -2147483648||v>2147483647)err(k,label+' は32ビット符号付き整数で指定してください。');
+          else if(k==='percentage'&&(v<0||v>100))err(k,'回転率は 0〜100 % で指定してください。');
+          else if(k==='rpm'&&v<0)err(k,'回転数は 0 RPM 以上で指定してください。');
+          else if(unit==='m°C'&&v< -273150)err(k,'絶対零度（−273150 m°C）を下回っています。');
+        }else if(typeof v!=='string')err(k,label+' は文字列で指定してください。');
+        else if(v.includes('\0'))err(k,label+' に NUL 文字を含めることはできません。');
+        else if(k==='character'&&byteSize(v)!==1)err(k,'LED 表示文字は1バイトの文字を1つ指定してください。');
+        else if(k!=='character'&&byteSize(v)>63)warn(k,label+' は標準設定の63バイトを超えています。');
+        if(cap&&!required&&Array.isArray(value.caps))warn(k,k+' に対応する '+cap+' が caps にないため、読み込まれない場合があります。');
+      }
+      if(type==='thermal'){
+        const thresholds=['warning-threshold','error-threshold','shutdown-threshold'].filter(k=>Number.isInteger(value[k]));
+        thresholds.slice(1).forEach((k,i)=>{
+          if(value[k]<=value[thresholds[i]])warn(k,'しきい値は警告、エラー、停止の順に大きくなるように設定してください。');
+        });
+      }
+      if(type==='led'&&modes.includes(value.mode)&&Array.isArray(value.caps)&&!value.caps.includes(value.mode))
+        warn('mode',value.mode+' が caps に含まれていません。');
+      if(type==='sfp'){
+        for(const k of ['info','dom'])if(has(value,k)&&!record(value[k]))err(k,k+' はオブジェクトで指定してください。');
+        if(record(value.dom)&&has(value.dom,'channels')&&!Array.isArray(value.dom.channels))report(n,ptr(ptr(p,'dom'),'channels'),'channels は配列で指定してください。');
+      }
+      const known=new Set([...(flat?headerKeys:['hdr','coids']),...Object.keys(fields)]);
+      if(caps[type])known.add('caps');
+      if(type==='sfp'){known.add('info');known.add('dom')}
+      for(const k of Object.keys(value))if(!known.has(k))warn(k,'標準フィールドにない「'+capText(k)+'」を保持します。');
+    }
+    if(!flat&&has(value,'coids')){
+      const collection=value.coids;
+      if(!record(collection)&&!Array.isArray(collection))err('coids','子 OID の本体を ID ごとのオブジェクトで指定してください。');
+      else{
+        const path=ptr(p,'coids');
+        if(Array.isArray(collection))warn('coids','標準の再帰出力では ID をキーとするオブジェクトを使用します。');
+        for(const [k,child] of Object.entries(collection))
+          visit(child,ptr(path,k),n,Array.isArray(collection)?Number(k):k,collection);
+        const childIds=new Set(n.children.map(c=>norm(c.id))), refs=new Set(list(h.coids).map(norm));
+        for(const child of n.children)if(child.ident&&!refs.has(norm(child.id)))hd('coids','子 '+child.id+' が hdr.coids に登録されていません。');
+        for(const ref of list(h.coids))if(oid(ref)&&!childIds.has(norm(ref)))hd('coids',ref+' の本体が直下の coids にありません。','warn');
+      }
+    }
+  }
+  const root=doc.root;
+  if(Array.isArray(root)){
+    doc.format='OID 配列';
+    if(!root.length)report(null,'','配列に OID がありません。');
+    root.forEach((value,i)=>visit(value,ptr('',i),null,i,root));
+  }else if(record(root)){
+    const keys=Object.keys(root);
+    if(has(root,'hdr')||has(root,'id')||!keys.some(k=>oid(k)||record(root[k])&&has(root[k],'hdr'))){
+      visit(root,'',null,null,null);
+      doc.format=nodes[0]?.headerOnly?'OID ヘッダー':nodes.length>1?'再帰 OID':'単体 OID';
+    }else{
+      doc.format='OID マップ';
+      for(const k of keys)if(oid(k)||record(root[k])&&has(root[k],'hdr'))visit(root[k],ptr('',k),null,k,root);
+    }
+  }else report(null,'','OID のオブジェクトが必要です。');
+  for(const d of doc.duplicates){
+    const n=owner(doc,d.p);
+    report(n,d.p,'キー「'+capText(d.k)+'」が重複しています。1つにまとめてください。','error',d.at);
+  }
+  // Resolve inter-object edges separately so single-object exports stay valid.
+  const edges=new Map(nodes.map(n=>[n,new Set(n.children)]));
+  for(const n of nodes){
+    const h=n.h,par=byId.get(norm(h.poid));
+    if(par&&par!==n){
+      edges.get(par).add(n);
+      if(!n.parent&&Array.isArray(par.h.coids)&&!par.h.coids.some(c=>norm(c)===norm(n.id)))
+        report(n,ptr(n.hp,'poid'),'指定した親の子一覧に '+n.label+' がありません。','warn');
+    }else if(!par&&oid(h.poid)&&roots.length>1)
+      report(n,ptr(n.hp,'poid'),'親 '+h.poid+' はファイル内にありません。外部参照か確認してください。','warn');
+    for(const c of list(h.coids)){
+      const child=byId.get(norm(c));
+      if(child&&child!==n){
+        edges.get(n).add(child);
+        if(oid(child.h.poid)&&norm(child.h.poid)!==norm(n.id)&&!child.parent)
+          report(n,ptr(n.hp,'coids'),child.label+' の親 OID と矛盾しています。');
+      }else if(!child&&oid(c)&&!has(n.value,'coids')&&roots.length>1)
+        report(n,ptr(n.hp,'coids'),'子 '+c+' はファイル内にありません。','warn');
+    }
+  }
+  const done=new Set(),active=new Set();
+  for(const n of nodes){
+    if(done.has(n))continue;
+    const stack=[];
+    const push=v=>{active.add(v);stack.push([v,edges.get(v).values()])};
+    push(n);
+    while(stack.length){
+      const [v,iter]=stack[stack.length-1],next=iter.next();
+      if(next.done){active.delete(v);done.add(v);stack.pop()}
+      else if(active.has(next.value))report(v,v.hp,'親子の循環参照を検出しました。'+v.label+' → '+next.value.label);
+      else if(!done.has(next.value))push(next.value);
+    }
+  }
+  issues.sort((a,b)=>(a.severity==='warn')-(b.severity==='warn'));
+  return doc;
+}
+function owner(doc,p){
+  while(!doc.byPath.has(p)&&p)p=p.slice(0,p.lastIndexOf('/'));
+  return doc.byPath.get(p);
+}
+
+
+// Original inline diagrams. All input determines only text, enum colors and numeric values.
+function artwork(n){
+  const repeat=(count,fn)=>Array.from({length:count},(_,i)=>fn(i)).join('');
+  const screw=(x,y,r=4)=>`<g transform="translate(${x} ${y})"><circle r="${r+1.8}" fill="#071d31" stroke="#7997a8" stroke-width=".7"/><circle r="${r}" fill="url(#alloy)"/><path d="m-2-1 4 2m-3 1 2-4" stroke="#344f68" stroke-width="1.5"/></g>`;
+  const rotor=`<circle cx="69" cy="69" r="61" fill="#10283b" stroke="#607e90"/>
+    <circle cx="69" cy="69" r="56" fill="#081e30" stroke="#081726" stroke-width="5"/>
+    <g transform="translate(69 69)">
+    ${repeat(9,i=>`<g transform="rotate(${i*40})">
+      <path d="M-6-13C-10-29-36-40-26-47C-19-52-7-56 3-55C18-48 18-24 9-14Z" fill="#0a4553" stroke="#081e30" stroke-width="1.2"/>
+      <path d="M-6-16C-10-32-33-40-24-48C-15-53-6-55 2-54C14-50 16-28 8-16Z" fill="url(#blade)"/>
+      <path d="M-7-17C-12-33-31-40-24-47Q-12-54 1-54" fill="none" stroke="#92e9eb" stroke-width="1.1"/>
+      <path d="M-4-18Q-6-31-19-46Q2-48 11-34L7-18" fill="#aafffb" opacity=".12"/>
+    </g>`)}
+    <circle r="20" fill="#091b2a" stroke="#4e8a9d" stroke-width="1.2"/>
+    <circle r="17.2" fill="url(#cap)" stroke="#85b1be" stroke-width=".7"/>
+    <circle r="12.5" fill="none" stroke="#081e30" opacity=".7"/>
+    <path d="M-6-1 0-4l6 3-6 3zM-6 3l6 3 6-3" stroke="#7de9dc" stroke-width="1.6" fill="none" stroke-linejoin="round"/>
+    </g>`;
+  const fan=`<g transform="matrix(.91 .125 0 .915 39 17)">
+    <path d="M7 0 36-16H161Q170-16 170-7V113Q170 119 166 121L133 138Z" fill="url(#side)" stroke="#152f43"/>
+    <path d="M4 1 35-16H160Q165-16 167-12L135 4 116 8Z" fill="url(#edge)"/>
+    <path d="M149-4v127l13-7V-10z" fill="#0c2235" opacity=".9"/>
+    <path d="M142-1v130m23-137V115" stroke="#66889b" opacity=".9"/>
+    ${repeat(8,i=>`<path d="M146 ${14+i*13}l18-10v5l-18 10z" fill="#284759" stroke="#06192b" stroke-width=".8"/>`)}
+    <path d="M15 0 44-15h5L20 0m83 0 29-15h5L108 0" fill="#203747"/>
+    <rect width="138" height="138" rx="9" fill="url(#face)" stroke="#112638" stroke-width="1.5"/>
+    <path d="M1 128V9Q1 1 9 1H129" fill="none" stroke="#9eb2c2" stroke-width="1.5"/>
+    <rect x="4" y="4" width="130" height="130" rx="6" fill="none" stroke="#102839" opacity=".65"/>
+    <circle cx="69" cy="69" r="63.5" fill="#132e3e" stroke="#829daf" stroke-width="1.2"/>
+    ${rotor}${screw(12,12)}${screw(126,12)}${screw(12,126)}${screw(126,126)}
+    </g>`;
+  const rack=`<g transform="matrix(1 .13 0 1 14 63)">
+    <path d="M0 0 48-37H209L161 0" fill="url(#alloy)" stroke="#627d91"/>
+    <path d="M161 0 209-37V18L161 55Z" fill="url(#side)"/>
+    ${repeat(13,i=>`<path d="M${22+i*10} -5l28-23" stroke="#425e75" stroke-width="2"/>`)}
+    <rect width="162" height="55" rx="3" fill="url(#face)" stroke="#122c43"/>
+    ${repeat(2,j=>repeat(8,i=>`<g transform="translate(${9+i*16} ${10+19*j})"><rect width="13" height="14" fill="#061928" stroke="#86a3b8"/><path d="M3 4h7v6H3" stroke="#617f93"/><rect width="4" height="2" x="8" y="1" fill="#5ff2c4"/></g>`))}
+    ${screw(149,12,2)}${screw(149,42,2)}<circle cx="149" cy="27" r="3" fill="#34e6b8"/></g>`;
+  const power=`<g transform="matrix(1 .15 0 1 25 49)">
+    <path d="M0 0 83-46H193L110 0" fill="url(#alloy)" stroke="#748ca0"/>
+    <path d="M110 0 193-46V41L110 87Z" fill="url(#side)"/>
+    ${repeat(8,i=>`<path d="M${18+i*10} -4l65-36" stroke="#73899b" stroke-width="2"/>`)}
+    <rect width="110" height="87" rx="3" fill="url(#face)"/>
+    <g transform="translate(0 12) scale(.48)">${rotor}</g>
+    <rect x="69" y="29" width="32" height="28" rx="5" stroke="#9db0bd" fill="#081727"/>
+    <path d="M77 42v8m16-8v8m-8-15v8" stroke="#bdcdd8" stroke-width="3"/>
+    <path d="M75 12h18" stroke="#48efb9" stroke-width="5"/>
+    ${screw(9,9,2)}${screw(102,76,2)}</g>`;
+  const light=`<g transform="translate(120 78)">
+    <ellipse cy="32" rx="58" ry="28" fill="url(#side)"/>
+    <ellipse cy="23" rx="58" ry="28" fill="url(#alloy)"/>
+    <ellipse cy="23" rx="49" ry="23" fill="#203c4c"/>
+    <path d="M-37 19v-35a37 37 0 0 1 74 0v35C37 44-37 44-37 19Z" fill="${refColors(n.value.mode)}"/>
+    <path d="M-37 19v-35a37 37 0 0 1 74 0v35C37 44-37 44-37 19Z" fill="url(#bulb)"/>
+    <path d="M-25-16Q-24-32-11-37" stroke="white" stroke-opacity=".8" stroke-width="8" stroke-linecap="round" fill="none"/></g>`;
+  const sensor=`<g transform="rotate(28 120 80)">
+    <rect x="102" y="8" width="36" height="125" rx="18" fill="url(#face)" stroke="#142b3e" stroke-width="2"/>
+    <circle cx="120" cy="125" r="30" fill="url(#face)" stroke="#17324c" stroke-width="2"/>
+    <path d="M120 29v97" stroke="#a8bdcc" stroke-width="17" stroke-linecap="round"/>
+    <circle cx="120" cy="125" r="19" fill="#a8bdcc"/>
+    <path d="M120 61v66" stroke="#f89342" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="120" cy="125" r="15" fill="#fa9342"/>
+    ${repeat(9,i=>`<path d="M145 ${24+i*9}h${i%2?9:17}" stroke="#456780" stroke-width="2"/>`)}</g>`;
+  const optic=`<g transform="translate(22 88) skewY(11)">
+    <path d="M0 0 117-91H194L77 0Z" fill="url(#alloy)" stroke="#5f7a8f"/>
+    <path d="M77 0 194-91V-52L77 39Z" fill="url(#side)"/>
+    <path d="M45-24 111-75H151L85-24Z" fill="#e7f3f7" stroke="#95aebf"/>
+    ${repeat(9,i=>`<path d="M${63+i*3}-33l18-14" stroke="#17364b" stroke-width="1.6"/>`)}
+    <path d="M98-59h29M103-63h29" stroke="#1c807c" stroke-width="2.7"/>
+    <rect width="77" height="39" rx="3" fill="url(#face)"/>
+    ${repeat(2,i=>`<rect x="${6+i*34}" y="6" width="30" height="27" fill="#071b2e" stroke="#9eb7c6" stroke-width="2"/>
+      <circle cx="${21+i*34}" cy="19" r="8" fill="#06374b" stroke="#29afab" stroke-width="3"/>`)}
+    <path d="M-3 17v27h83V17" fill="none" stroke="#23aca8" stroke-width="5" stroke-linejoin="round"/>
+    </g>`;
+  const board=`<g transform="matrix(.94 .21 -.48 .63 69 25)">
+    <path d="M0 0h154v122H0Z" fill="#124b55" stroke="#0a3643" stroke-width="6"/>
+    <path d="M0-7h154v122H0Z" fill="#167b77" stroke="#40a79c" stroke-width="2"/>
+    ${repeat(18,i=>`<rect x="${16+i*7}" y="104" width="5" height="15" rx="1" fill="#edc16c"/>`)}
+    ${repeat(9,i=>`<path d="M${20+i*12} 99V85l8-14V2" stroke="#60c7bb" stroke-width="1.5" fill="none"/>`)}
+    <rect x="40" y="16" width="70" height="62" rx="3" fill="url(#side)" stroke="#9eb7c8" stroke-width="3"/>
+    ${repeat(8,i=>`<path d="M${47+i*8} 24v46" stroke="url(#alloy)" stroke-width="4"/>`)}
+    ${screw(9,4)}${screw(144,4)}${screw(9,96)}${screw(144,96)}</g>`;
+  const parts={fan,thermal:sensor,led:light,chassis:rack,psu:power,sfp:optic,module:board,generic:board};
+  return `<svg class="device-art" viewBox="0 0 240 174" aria-hidden="true">
+    <defs>
+      <linearGradient id="blade" x2=".25" y2="1"><stop stop-color="#76dedb"/><stop offset=".5" stop-color="#1b9fa4"/><stop offset="1" stop-color="#065167"/></linearGradient>
+      <linearGradient id="alloy" x2=".45" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#b0c5d4"/><stop offset="1" stop-color="#617d94"/></linearGradient>
+      <linearGradient id="side" x2=".25" y2="1"><stop stop-color="#35566a"/><stop offset=".5" stop-color="#142e45"/><stop offset="1" stop-color="#091c2c"/></linearGradient>
+      <linearGradient id="edge" x2=".75" y2="1"><stop stop-color="#8da8b9"/><stop offset="1" stop-color="#2f4c60"/></linearGradient>
+      <linearGradient id="face" x2=".7" y2="1"><stop stop-color="#526e82"/><stop offset=".44" stop-color="#2c495d"/><stop offset="1" stop-color="#152c42"/></linearGradient>
+      <radialGradient id="cap" cx=".32" cy=".24" r=".8"><stop stop-color="#54798e"/><stop offset="1" stop-color="#12293e"/></radialGradient>
+      <radialGradient id="shade"><stop stop-color="#0f3d50" stop-opacity=".28"/><stop offset="1" stop-color="#305b6e" stop-opacity="0"/></radialGradient>
+      <radialGradient id="bulb" cx=".3" cy=".23" r=".8"><stop stop-color="#fff" stop-opacity=".68"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".44"/></radialGradient>
+    </defs>
+    <path d="M16 26h10m-5-5v10M209 142h10m-5-5v10M205 25h10m-5-5v10M12 132h10m-5-5v10" fill="none" stroke="#6eb9bf" stroke-width="1.3"/>
+    <ellipse cx="121" cy="148" rx="108" ry="18" fill="url(#shade)"/>
+    ${parts[n.type]||rack}</svg>`;
+}
+
+
+// Document and undo history. An invalid JSON draft stays separate until it parses.
+let doc,source='',original='',saved='',filename='',sample=false,selection='',scope='node',draft=null;
+let undoStack=[],redoStack=[],lastEdit='',lastEditTime=0,issueFilter='',folded=new Set(),toastTimer,rawTimer;
+const selected=()=>doc.byPath.get(selection);
+const blocked=()=>!!draft||!!doc.error||!!doc.duplicates.length;
+const hasChanges=()=>!!draft||source!==saved;
+const allIssues=()=>draft?[{p:'',severity:'error',msg:draft.error.msg,at:draft.error.at,node:null}]:doc.issues;
+const countIssues=()=>{const issues=allIssues(),errors=issues.filter(i=>i.severity==='error').length;return {errors,warnings:issues.length-errors}};
+function toast(message){
+  clearTimeout(toastTimer);$('toast').textContent=message;
+  toastTimer=setTimeout(()=>$('toast').textContent='',3200);
+}
+function snapshot(){return {source,selection,scope}}
+function checkpoint(group=''){
+  if(!group||lastEdit!==group||Date.now()-lastEditTime>900){
+    undoStack.push(snapshot());
+    const limit=Math.max(2,Math.min(100,Math.floor(12000000/Math.max(1,source.length))));
+    if(undoStack.length>limit)undoStack.splice(0,undoStack.length-limit);
+  }
+  redoStack=[];lastEdit=group;lastEditTime=Date.now();
+}
+function choosePath(preferred){
+  return doc.byPath.has(preferred)?preferred:doc.nodes[0]?.p??'';
+}
+function loadSource(text,name,isSample=false,prefer,unsaved=false){
+  clearTimeout(rawTimer);rawTimer=0;
+  clearTimeout(toastTimer);$('toast').textContent='';
+  if(document.body.classList.contains('wide'))toggleWide();
+  source=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');original=source;saved=source;
+  if(unsaved)saved=null;
+  filename=name||'oid.json';sample=isSample;undoStack=[];redoStack=[];lastEdit='';draft=null;issueFilter='';
+  folded.clear();$('search').value='';$('checks').classList.remove('expanded');
+  doc=analyze(source);
+  selection=choosePath(prefer);
+  scope=!selected()||doc.duplicates.length||doc.error?'all':'node';
+  $('tree').scrollTop=$('formScroll').scrollTop=$('results').scrollTop=0;
+  $('findbar').hidden=true;$('find').value='';
+  tab(doc.error||!selected()||doc.duplicates.length?'code':'form');
+  render(true);
+}
+function historyMove(back){
+  // Finish the focused control's change event before replacing the document.
+  if(document.activeElement?.matches('[data-field]'))document.activeElement.blur();
+  if(draft){revertRaw();return}
+  const from=back?undoStack:redoStack,to=back?redoStack:undoStack;
+  if(!from.length)return;
+  to.push(snapshot());
+  const prev=from.pop();
+  source=prev.source;doc=analyze(source);selection=choosePath(prev.selection);scope=prev.scope;
+  lastEdit='';issueFilter='';
+  render(true);revealSelection();
+}
+function commit(next,p,group='',fromEditor=false,focusKey=''){
+  if(next===source){if(!fromEditor)render();return}
+  checkpoint(group);
+  source=next;doc=analyze(source);
+  selection=choosePath(p);
+  if(!selected()&&!fromEditor)scope='all';
+  if(!fromEditor)draft=null;
+  issueFilter='';
+  if(focusKey){
+    // Preserve the active input and its caret while updating the other panes.
+    renderTree();renderSummary();renderEditor(false);renderStatus();renderChecks();fieldErrors();
+  }else render(false,fromEditor);
+}
+function applyChange(fn,group='',focusKey=''){
+  if(blocked())return;
+  const n=selected();
+  const nextPath=fn(n)??selection;
+  commit(pretty(doc.root)+'\n',nextPath,group,false,focusKey);
+}
+function tab(view){
+  if(view==='code'&&!mobile())view='form';
+  document.body.dataset.mobile=view;
+  document.querySelectorAll('[data-mobile-tab]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.mobileTab===view)));
+}
+function revealSelection(){
+  const row=$('tree').querySelector('.chosen');
+  if(row)row.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function pick(n,showForm=true){
+  if(!n)return;
+  if(draft){toast('JSON の構文を修正するか、編集を戻してください。');tab('code');return}
+  if(doc.duplicates.length){scope='all'}
+  selection=n.p;lastEdit='';
+  for(let par=n.parent;par;par=par.parent)folded.delete(par.p);
+  if(showForm){
+    if(document.body.classList.contains('wide'))toggleWide();
+    tab('form');
+  }
+  $('formScroll').scrollTop=0;
+  render(true);revealSelection();
+}
+function render(reset=false,keepRaw=false){
+  renderTree();renderForm();
+  if(!keepRaw)renderEditor(reset);
+  renderStatus();renderChecks();
+}
+function renderStatus(){
+  const dirty=hasChanges(),n=selected();
+  $('filename').textContent=filename;$('fileMenu').title=filename+' － ファイルメニュー';
+  $('sampleTag').hidden=!sample;$('dirty').hidden=!dirty;
+  document.title=(dirty?'● ':'')+filename+' | OID Studio · ONLPv2';
+  $('undo').disabled=!draft&&!undoStack.length;
+  $('redo').disabled=!!draft||!redoStack.length;
+  $('save').disabled=!!draft||!!doc.error||!!doc.duplicates.length;
+  $('diffBtn').classList.toggle('changed',dirty);
+  $('diffBtn').querySelector('span').textContent=dirty?'未保存の変更':source!==original?'保存済み':'変更なし';
+  const bytes=byteSize(source);
+  $('size').textContent=bytes<1024?bytes+' B':(bytes/1024).toFixed(1)+' KB';
+  $('formatTag').textContent=doc.format+'　'+doc.nodes.length+' OID';
+  for(const id of ['treeAdd','addBtn'])$(id).disabled=blocked()||(!n&&!Array.isArray(doc.root));
+  $('nodeTools').hidden=!n;
+  $('cloneBtn').disabled=blocked()||!n?.container;
+  $('nodeMenu').disabled=blocked();
+  $('overviewBtn').disabled=!doc.nodes.length||!!draft;
+  $('scopeAll').setAttribute('aria-pressed',String(scope==='all'));
+  $('scopeNode').setAttribute('aria-pressed',String(scope==='node'));
+  $('scopeNode').disabled=!!draft||!n||!!doc.duplicates.length&&scope!=='node';
+  $('scopeAll').disabled=!!draft;
+  $('format').disabled=blocked();
+  $('badSource').hidden=!draft;
+  if(draft)$('badSource').querySelector('span').textContent='構文エラーのためフォームへの反映を保留中';
+  $('formScroll').inert=!!draft||!!doc.duplicates.length;
+}
+function stateBadge(n){
+  const s=list(n.h.status);
+  const [cl,name]=s.includes('FAILED')?['fail','FAILED']:s.includes('UNPLUGGED')?['warn','UNPLUGGED']:s.includes('OPERATIONAL')?['','OPERATIONAL']:s.includes('PRESENT')?['','PRESENT']:['off','—'];
+  return `<span class="state ${cl}"><i class="dot"></i>${name}</span>`;
+}
+function metrics(n){
+  const v=n.value;
+  const milli=(key,u)=>[Number.isFinite(v[key])?fmt(v[key]/1000):'—',u];
+  switch(n.type){
+    case 'fan':return [['回転数',fmt(v.rpm),'RPM'],['回転率',fmt(v.percentage),'%'],['風向',str(v.dir)||'—','']];
+    case 'thermal':return [['現在温度',...milli('mcelsius','°C')],['警告',...milli('warning-threshold','°C')],['停止',...milli('shutdown-threshold','°C')]];
+    case 'psu':return [['タイプ',str(v.type)||'—',''],['出力電圧',...milli('mvout','V')],['出力電力',...milli('mpout','W')]];
+    case 'led':return [['点灯モード',str(v.mode)||'—',''],...(v.mode==='CHAR'?[['表示文字',str(v.character)||'—','']]:[])];
+    case 'sfp':return [['タイプ',str(v.type)||'—',''],['ベンダー',str(v.info?.vendor)||'—','']];
+    default:{
+      const refs=list(n.h.coids);
+      return [['子 OID',fmt(refs.length),'件'],['直下のファン',fmt(refs.filter(c=>oid(c)?.type==='fan').length),'台'],['温度センサー',fmt(refs.filter(c=>oid(c)?.type==='thermal').length),'個']];
+    }
+  }
+}
+function reading(n){
+  const v=n.value;
+  switch(n.type){
+    case 'fan':return Number.isFinite(v.rpm)?fmt(v.rpm)+' rpm':Number.isFinite(v.percentage)?v.percentage+' %':'';
+    case 'thermal':return units(v.mcelsius,'°C');
+    case 'psu':return Number.isFinite(v.mpout)?units(v.mpout,'W'):str(v.type);
+    case 'led':return str(v.mode);
+    case 'sfp':return str(v.type);
+    default:return '';
+  }
+}
+function matches(n,q){
+  return !q||[n.label,str(n.h.description),n.ident?.hex,...list(n.h.status),...list(n.value.caps),reading(n)].some(s=>str(s).toLowerCase().includes(q));
+}
+function renderTree(){
+  const q=$('search').value.trim().toLowerCase(),include=new Set(),hits=new Set();
+  if(q)for(const n of doc.nodes)if(matches(n,q)){
+    hits.add(n);
+    for(let a=n;a;a=a.parent)include.add(a);
+  }
+  $('searchKbd').hidden=!!q;$('clearSearch').hidden=!q;
+  $('nodeCount').textContent=q?hits.size+'/'+doc.nodes.length:doc.nodes.length;
+  const empty=doc.nodes.length===0;
+  const expand=folded.size>0;
+  $('fold').disabled=!!q||!doc.nodes.some(n=>n.children.length);
+  $('fold').innerHTML=icon(expand?'unfold':'fold');
+  $('fold').title=expand?'すべて展開':'すべて折りたたむ';$('fold').setAttribute('aria-label',$('fold').title);
+  const rows=[];
+  const treeLevel=(nodes,trace=[])=>{
+    const visible=q?nodes.filter(n=>include.has(n)):nodes;
+    visible.forEach((n,i)=>{
+      const depth=trace.length,chosen=n.p===selection,open=q||!folded.has(n.p);
+      let lines='';
+      for(let j=0;j<depth;j++){
+        if(j===depth-1)lines+=`<span class="branch join ${i===visible.length-1?'end':''}" style="--indent:${j}"></span>`;
+        else if(trace[j+1])lines+=`<span class="branch" style="--indent:${j}"></span>`;
+      }
+      let tail=n.type==='led'?`<span class="reading"><i class="dot" style="color:${refColors(n.value.mode)}"></i>${esc(capText(reading(n),10))}</span>`:`<span class="reading">${esc(capText(reading(n),15))}</span>`;
+      const failed=n.issues.some(x=>x.severity==='error');
+      if(n.issues.length)tail=`<span class="tree-alert ${failed?'':'warn'}" title="${esc(n.issues[0].msg)}">${icon(failed?'error':'warning',16)}</span>`;
+      else if(list(n.h.status).includes('FAILED'))tail='<span class="tree-alert small">FAILED</span>';
+      rows.push(`<div class="tree-row ${chosen?'chosen':''}" style="--level:${depth}">
+        ${lines}${n.children.length?`<button class="twist" data-fold="${n.index}" aria-label="${esc(n.label)}を${open?'折りたたむ':'展開'}" aria-expanded="${!!open}" ${q?'disabled':''}>${icon(open?'down':'right',15)}</button>`:'<span class="twist"></span>'}
+        <button class="tree-pick" data-pick="${n.index}" aria-current="${chosen}" title="${esc(n.label+'  '+str(n.h.description))}">
+        ${icon(n.type||'generic',17,colors[n.type])}<span class="mono truncate">${esc(n.label)}</span>${tail}</button></div>`);
+      if(open)treeLevel(n.children,[...trace,i<visible.length-1]);
+    });
+  };
+  treeLevel(doc.roots);
+  $('tree').innerHTML=rows.join('')||`<div class="empty">${icon('search',24)}${empty?'表示できる OID がありません。':'一致する OID がありません。'}<button class="btn" data-action="${empty?'open':'clearSearch'}">${empty?'ファイルを開く':'検索をクリア'}</button></div>`;
+}
+function renderSummary(){
+  const n=selected(),el=$('summary');
+  if(!n||!el)return;
+  const desc=str(n.h.description)||names[n.type]||'種別不明';
+  el.innerHTML=`<div class="row"><h1>${esc(n.label)}</h1>${stateBadge(n)}</div>
+    <p class="truncate" title="${esc(desc)}">${esc(desc)}</p>
+    <div class="metricbar">${metrics(n).map(([label,v,u])=>`<div class="metric"><span>${label}</span><b>${esc(v)}${u?`<small>${u}</small>`:''}</b></div>`).join('')}</div>${artwork(n)}`;
+}
+
+
+function field(n,k,label,unit,header=false,full=false){
+  const val=(header?n.h:n.value)[k];
+  const text=val==null?'':typeof val==='object'&&!(val instanceof NumericToken)?JSON.stringify(val):String(val);
+  const code=header?'h.'+k:k, attr=`data-field="${code}" aria-label="${label}" autocomplete="off" spellcheck="false"`;
+  const hint=header&&k==='poid'?'なし (null)':header&&k==='id'?'fan-1':reqField(n,k)?'必須':'未設定';
+  let input,extra='';
+  if(Array.isArray(unit)){
+    const opts=text&&!unit.includes(text)?[text,...unit]:unit;
+    const dir={F2B:'前面 → 背面',B2F:'背面 → 前面',UNKNOWN:'不明'};
+    input=`<select ${attr}><option value="">未設定</option>${opts.map(v=>`<option value="${esc(v)}" ${v===text?'selected':''}>${esc(v)}${k==='dir'&&has(dir,v)?'　'+dir[v]:''}</option>`).join('')}</select>`;
+  }else if(unit){
+    const numeric=typeof val==='number'||val==null;
+    input=`<span class="boxed"><input ${attr} type="${numeric?'number':'text'}" step="1" ${k==='rpm'?'min="0"':k==='percentage'?'min="0" max="100"':''} placeholder="${hint}" value="${esc(text)}"><span class="unit">${unit}</span></span>`;
+    if(k==='percentage')extra=`<input type="range" id="speed" min="0" max="100" aria-label="回転率スライダー" value="${Number.isFinite(val)?val:0}">`;
+    if(k==='rpm')extra=`<span class="hint" id="rps">${Number.isFinite(val)?fmt(Math.round(val/60*10)/10)+' 回 / 秒':''}</span>`;
+    if(unit.startsWith('m'))extra=`<span class="hint" data-convert="${k}">${Number.isFinite(val)?units(val,unit.slice(1)):''}</span>`;
+  }else{
+    input=`<input ${attr} type="text" ${k==='poid'?'list="parents"':''} class="${k!=='description'?'mono':''}" value="${esc(text)}" placeholder="${hint}">`;
+  }
+  return `<div class="field ${full?'full':''}"><label for="field-${code}" class="label">${label}<span class="field-key">${header&&!n.flat?'hdr.':''}${k}</span></label>${input.replace('data-field=',`id="field-${code}" data-field=`)}${extra}<span class="err" data-err="${code}" hidden></span></div>`;
+}
+function flags(n,header=false){
+  const key=header?'status':'caps',allowed=header?statusFlags:caps[n.type],current=(header?n.h:n.value)[key];
+  const values=list(current);
+  let out=allowed.map(v=>`<label class="flag"><input type="checkbox" data-flag="${key}" value="${v}" ${values.includes(v)?'checked':''}>${v}</label>`).join('');
+  values.forEach((v,i)=>{
+    if(!allowed.includes(v)||values.indexOf(v)!==i)
+      out+=`<label class="flag unknown"><input type="checkbox" data-flag="${key}" data-index="${i}" checked>${esc(capText(JSON.stringify(v),42))}</label>`;
+  });
+  if(!Array.isArray(current)&&(!header||current!==undefined))
+    out+=`<button class="inline-link" data-action="emptyFlags" data-key="${key}">空の配列に設定</button>`;
+  return `<div class="flags ${header?'':'caps'}">${out}</div>`;
+}
+function panelTitle(symbol,label,tail=''){
+  return `<div class="spread"><h2 class="panel-title">${icon(symbol,18)}${label}</h2>${tail}</div>`;
+}
+function renderForm(){
+  const n=selected(),main=$('formScroll');
+  const openExtra=main.querySelector('details[open]')&&main.dataset.node===n?.p;
+  main.dataset.node=n?.p??'';
+  if(!n){
+    $('crumbs').textContent=filename;
+    main.innerHTML=`<div class="empty block">${icon('file',36)}<h2>OID を読み取れません</h2>
+      <p>${esc(doc.error?.msg||'JSON の構造を確認してください。')}</p>
+      <button class="btn primary" data-action="editRaw">JSON を編集</button><button class="btn" data-action="new">新規作成</button></div>`;
+    return;
+  }
+  const path=[];
+  for(let a=n;a;a=a.parent)path.unshift(a);
+  $('crumbs').innerHTML=icon('tree',16)+path.map(a=>a===n?`<b>${esc(a.label)}</b>`:`<button data-pick="${a.index}">${esc(a.label)}</button>`).join(icon('right',13));
+  $('crumbs').scrollLeft=$('crumbs').scrollWidth;
+  $('parents').innerHTML=doc.nodes.filter(a=>a!==n&&a.ident&&!a.p.startsWith(n.p+'/')).map(a=>`<option value="${esc(a.id)}"></option>`).join('');
+  const type=n.type,v=n.value;
+  const parts=['<div class="summary" id="summary"></div>'];
+  if(doc.duplicates.length)parts.push('<div class="notice error">重複キーがあるためフォームを停止しました。JSON で重複を解消してください。</div>');
+  else if(n.issues.length)parts.push(`<button class="notice ${n.issues[0].severity==='error'?'error':'warn'}" style="width:100%;white-space:normal;text-align:left" data-action="firstIssue">${icon('warning')}<span class="fill">${esc(n.issues[0].msg)}</span>${icon('right')}</button>`);
+  if(n.headerOnly)parts.push(`<div class="notice">${icon('info')}<span class="fill">OID ヘッダーのみを編集中です。</span><button class="inline-link" data-action="wrap">本体を追加</button></div>`);
+  if(!n.headerOnly&&has(specs,type)){
+    const fields=specs[type];
+    const entries=Object.entries(fields).filter(([k])=>!['model','serial'].includes(k));
+    const optional=has(fields,'model');
+    const content=entries.map(([k,[label,unit]],idx)=>field(n,k,label,unit,false,type==='psu'?k==='type':idx===entries.length-1&&entries.length%2===1)).join('');
+    parts.push(`<section class="block">
+      ${panelTitle('sliders',names[type]+'設定')}
+      <div class="fields ${type==='thermal'?'long':''}">${content}</div>
+      ${optional?`<details class="extra" ${openExtra||v.model||v.serial?'open':''}><summary>${icon('right',14)}型番・シリアル番号</summary><div class="fields">${field(n,'model','型番')}${field(n,'serial','シリアル番号')}</div></details>`:''}
+      ${type==='sfp'?'<p class="hint subitem">info と dom は JSON で編集できます。この版の SFP 読み込み処理は未実装です。</p>':''}
+      ${type==='psu'?'<p class="hint subitem">この版の PSU 読み込み処理では type、model、serial は反映されません。</p>':''}
+      </section>`);
+  }
+  parts.push(`<section class="block">
+    ${panelTitle('info','基本情報',n.ident?`<button class="inline-link mono" title="32ビット OID をコピー" data-action="copyHex">${n.ident.hex} ${icon('copy',13)}</button>`:'')}
+    <div class="fields">${field(n,'id','OID',null,true)}${field(n,'poid','親 OID',null,true)}
+    ${field(n,'description','説明',null,true,true)}</div>
+    <div class="flagset"><span class="label">ステータス <span class="field-key">${n.flat?'':'hdr.'}status</span></span>${flags(n,true)}</div>
+  </section>`);
+  if(caps[type]&&!n.headerOnly)parts.push(`<section class="block">${panelTitle('flags','対応機能','<span class="field-key">caps</span>')}${flags(n)}
+    <button class="inline-link extra" id="suggestCaps" data-action="suggestCaps" ${missingCaps(n).length?'':'hidden'}>${icon('plus',15)}入力済みの値に対応する機能を追加</button></section>`);
+  const refs=list(n.h.coids);
+  const linkButtons=refs.map(ref=>{
+    const c=doc.byId.get(norm(ref));
+    return c?`<button class="ref" data-pick="${c.index}">${esc(ref)}</button>`:`<span class="ref" title="外部参照">${esc(capText(str(ref)||'不明'))}</span>`;
+  }).join('');
+  parts.push(`<section class="block">
+    ${panelTitle('tree','子 OID',`<button class="inline-link" data-action="refs">${icon('sliders',14)}参照を編集</button>`)}
+    <div class="flags">${linkButtons||'<span class="hint">子 OID はありません</span>'}</div>
+    ${!n.flat?`<div class="spread extra"><button class="inline-link" data-action="addChild">${icon('plus',15)}子 OID を追加</button>${n.children.length?'<button class="inline-link" data-action="sync">子データと同期</button>':''}</div>`:''}
+  </section>`);
+  main.innerHTML=parts.join('');
+  renderSummary();fieldErrors();
+}
+function fieldErrors(){
+  const n=selected();if(!n)return;
+  if($('suggestCaps'))$('suggestCaps').hidden=!missingCaps(n).length;
+  for(const error of $('formScroll').querySelectorAll('[data-err]')){
+    const code=error.dataset.err;
+    const p=code.startsWith('h.')?ptr(n.hp,code.slice(2)):ptr(n.p,code);
+    const found=n.issues.find(i=>i.p===p);
+    error.hidden=!found;error.textContent=found?.msg||'';
+    error.classList.toggle('warning',found?.severity==='warn');
+    $('field-'+code).setAttribute('aria-invalid',String(found?.severity==='error'));
+  }
+}
+function missingCaps(n){
+  const v=n.value,flags=list(v.caps);
+  if(n.type==='led')return modes.includes(v.mode)&&!flags.includes(v.mode)?[v.mode]:[];
+  return Object.entries(specs[n.type]||{}).filter(([k,s])=>s[2]&&has(v,k)&&!flags.includes(s[2])).map(([,s])=>s[2]);
+}
+function suggestCaps(){
+  const n=selected(),add=missingCaps(n);
+  if(!add.length)return;
+  confirmDialog('対応機能を追加',n.label+' の caps に '+add.join('、')+' を追加します。実機が対応していることを確認してください。','追加',()=>{
+    applyChange(()=>{n.value.caps=[...list(n.value.caps),...add]});
+  });
+}
+function renderChecks(){
+  const {errors,warnings}=countIssues(),issues=allIssues(),status=$('statusHealth');
+  $('errors').querySelector('b').textContent=errors;$('warnings').querySelector('b').textContent=warnings;
+  $('errors').disabled=!errors;$('warnings').disabled=!warnings;
+  if(!issues.some(i=>i.severity===issueFilter))issueFilter='';
+  $('errors').setAttribute('aria-pressed',String(issueFilter==='error'));
+  $('warnings').setAttribute('aria-pressed',String(issueFilter==='warn'));
+  status.className=errors?'danger':warnings?'warning':'';
+  status.innerHTML=icon(errors?'error':warnings?'warning':'ok',15)+(issues.length?`エラー ${errors}　警告 ${warnings}`:'検証済み');
+  const expanded=$('checks').classList.contains('expanded');
+  $('expandChecks').innerHTML=icon(expanded?'down':'up');
+  $('expandChecks').title=expanded?'検証結果を縮める':'検証結果を広げる';$('expandChecks').setAttribute('aria-label',$('expandChecks').title);
+  const footer=`<div class="verify-foot"><button class="inline-link" title="変更時にも自動で検証します" data-action="validateNow">${icon('shield',14)} 全体を再検証</button><button class="inline-link" data-action="${issues.length?'report':'help'}">${issues.length?'レポートを保存':'検証ルール'} ${icon(issues.length?'download':'right',13)}</button></div>`;
+  let out='';
+  if(!issues.length){
+    out=`<div class="ok"><div class="ok-icon">${icon('ok',26)}</div><div><strong>問題は見つかりませんでした</strong><p>${doc.nodes.length} 件の OID を検証しました</p></div></div>${footer}`;
+  }else{
+    const rows=[];
+    issues.forEach((i,idx)=>{
+      if(issueFilter&&issueFilter!==i.severity||rows.length>=500)return;
+      const bad=i.severity==='error';
+      const loc=i.at!=null?pos(draft?raw.value:source,i.at):null;
+      const label=loc?`${loc.line} 行 ${loc.col} 列　`:'';
+      rows.push(`<button class="issue" data-issue="${idx}">${icon(bad?'error':'warning',16,bad?'#c83f4c':'#bf7410')}<span>${esc(i.msg)}<small class="mono">${esc(label+pathName(i.p))}</small></span></button>`);
+    });
+    out=footer+rows.join('')+(rows.length===500?'<p class="hint">先頭500件を表示しています。全件はレポートをご覧ください。</p>':'');
+  }
+  $('results').innerHTML=out;
+  const message=errors+' 件のエラー、'+warnings+' 件の警告';
+  if($('live').textContent!==message)$('live').textContent=message;
+}
+
+
+// Source editor. The textarea remains native for selection, IME and clipboard input.
+let baseIndent='',findHits=[],findIndex=0;
+function renderEditor(reset){
+  if(draft)return;
+  const n=selected();
+  if(!n)scope='all';
+  let text=source;
+  baseIndent='';
+  if(scope==='node'&&n?.p){
+    const {start,end}=doc.index.get(n.p);
+    baseIndent=source.slice(source.lastIndexOf('\n',start-1)+1,start).match(/^[\t ]*/)[0];
+    text=source.slice(start,end).split('\n').map((line,i)=>i&&line.startsWith(baseIndent)?line.slice(baseIndent.length):line).join('\n');
+  }
+  const top=raw.scrollTop,left=raw.scrollLeft,caret=raw.selectionStart;
+  if(raw.value!==text)raw.value=text;
+  if(reset){raw.setSelectionRange(0,0);raw.scrollTop=raw.scrollLeft=0}
+  else{raw.setSelectionRange(caret,caret);raw.scrollTop=top;raw.scrollLeft=left}
+  paint();
+}
+function paint(){
+  const text=raw.value;
+  const token=/"(?:\\[^\n]|[^"\\\n])*"(?=\s*:)|"(?:\\[^\n]|[^"\\\n])*"|-?\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b|\b(?:true|false|null)\b/g;
+  let out='',last=0;
+  if(text.length<800000){
+    let match;
+    while((match=token.exec(text))){
+      const s=match[0];
+      let cls='number';
+      if(s[0]==='"'){
+        let i=token.lastIndex;while(i<text.length&&/\s/.test(text[i]))i++;
+        cls=text[i]===':'?'key':'string';
+      }else if(/[tfn]/.test(s[0]))cls='literal';
+      out+=esc(text.slice(last,match.index))+`<span class="${cls}">${esc(s)}</span>`;last=token.lastIndex;
+    }
+  }
+  $('highlight').innerHTML=out+esc(text.slice(last))+'\n';
+  const count=text.split('\n').length;
+  const err=draft?.error||doc.error;
+  const line=err?pos(text,err.at).line:-1;
+  $('syntaxMark').hidden=!err;
+  $('syntaxMark').dataset.line=line;
+  $('lines').innerHTML=Array.from({length:count},(_,i)=>i+1===line?`<span class="fault">${i+1}</span>`:i+1).join('\n')+'\n';
+  raw.parentElement.style.setProperty('--gutter',Math.max(39,23+String(count).length*8)+'px');
+  if(!$('findbar').hidden)findMatches(false);
+  syncScroll();cursor();
+}
+function cursor(){
+  const {line,col}=pos(raw.value,raw.selectionStart);
+  $('cursor').textContent=`行 ${line}, 列 ${col}`;
+}
+function lineHeight(){return parseFloat(getComputedStyle(raw).lineHeight)||22}
+function syncScroll(){
+  $('highlight').scrollTop=$('lines').scrollTop=raw.scrollTop;
+  $('highlight').scrollLeft=raw.scrollLeft;
+  if(!$('syntaxMark').hidden)$('syntaxMark').style.top=(16+(Number($('syntaxMark').dataset.line)-1)*lineHeight()-raw.scrollTop)+'px';
+}
+function applyRaw(){
+  clearTimeout(rawTimer);rawTimer=0;
+  const text=raw.value,n=selected(),partial=scope==='node'&&n?.p;
+  const parsed=parse(text);
+  if(parsed.error||partial&&!record(parsed.root)){
+    draft={error:parsed.error||{msg:'選択中の OID はオブジェクトで指定してください。',at:0}};
+    paint();renderStatus();renderChecks();return;
+  }
+  let next=text;
+  if(partial){
+    const {start,end}=doc.index.get(n.p);
+    next=source.slice(0,start)+text.trim().replaceAll('\n','\n'+baseIndent)+source.slice(end);
+  }
+  draft=null;
+  if(next!==source){
+    commit(next,selection,'raw-'+scope+'-'+selection,true);
+    // A root object can be replaced with a map or array while typing. Keep the
+    // whole buffer in whole-file mode so the next edit cannot nest it in a child.
+    if(!selected()||(!partial&&selected()?.p))scope='all';
+  }
+  paint();renderStatus();renderChecks();
+}
+function flush(){if(rawTimer)applyRaw()}
+function revertRaw(){
+  draft=null;lastEdit='';render(true);raw.focus();toast('最後に解析できた JSON に戻しました');
+}
+function setScope(value){
+  if(draft)return;
+  scope=value;lastEdit='';
+  renderEditor(true);renderStatus();
+}
+function selectRange(start,end=start,focus=true){
+  if(focus)raw.focus();
+  raw.setSelectionRange(start,end);
+  const {line,col}=pos(raw.value,start);
+  const h=lineHeight();
+  raw.scrollTop=Math.max(0,(line-1)*h-raw.clientHeight*.33);
+  raw.scrollLeft=Math.max(0,(col-1)*parseFloat(getComputedStyle(raw).fontSize)*.60-raw.clientWidth*.4);
+  syncScroll();cursor();
+}
+function jump(issue){
+  if(!issue)return;
+  tab('code');
+  if(draft||doc.error){
+    const at=issue.at||0;
+    selectRange(at,at+1);return;
+  }
+  const n=doc.byPath.get(issue.node);
+  if(n){selection=n.p;renderForm();renderTree();revealSelection()}
+  setScope('all');
+  let p=issue.p;
+  while(!doc.index.has(p)&&p)p=p.slice(0,p.lastIndexOf('/'));
+  const span=doc.index.get(p)||{start:0,end:0};
+  const absent=p!==issue.p;
+  selectRange(issue.at??span.start,issue.at!=null?issue.at+1:absent?span.start+1:Math.min(span.end,span.start+100));
+  if(absent)toast('不足している項目の追加先を表示しました');
+}
+function toggleWide(){
+  const wide=document.body.classList.toggle('wide');
+  $('expandBtn').innerHTML=icon(wide?'shrink':'expand',16);
+  $('expandBtn').title=wide?'通常表示に戻す (Esc)':'エディタを拡大';
+  $('expandBtn').setAttribute('aria-label',$('expandBtn').title);
+  tab('code');requestAnimationFrame(syncScroll);
+}
+function findMatches(move=true,step=0){
+  const term=$('find').value.toLowerCase(),s=raw.value.toLowerCase();
+  findHits=[];
+  if(term){
+    let start=0;
+    while((start=s.indexOf(term,start))>=0){findHits.push(start);start+=term.length}
+  }
+  findIndex=findHits.length?(step?(findIndex+step+findHits.length)%findHits.length:0):0;
+  $('matchCount').textContent=term?`${findHits.length?findIndex+1:0} / ${findHits.length}`:'';
+  if(move&&findHits.length)selectRange(findHits[findIndex],findHits[findIndex]+term.length,false);
+}
+function showFind(){
+  tab('code');$('findbar').hidden=false;
+  const selectedText=raw.value.slice(raw.selectionStart,raw.selectionEnd);
+  if(selectedText&&selectedText.length<120&&!selectedText.includes('\n'))$('find').value=selectedText;
+  $('find').focus();$('find').select();findMatches();
+}
+function formatRaw(){
+  const data=parse(raw.value);
+  if(data.error||data.duplicates.length)return;
+  raw.value=pretty(data.root)+(scope==='all'||!selected()?.p?'\n':'');
+  lastEdit='';applyRaw();lastEdit='';raw.setSelectionRange(0,0);raw.scrollTop=raw.scrollLeft=0;
+  cursor();toast('JSON を整形しました');
+}
+raw.addEventListener('scroll',syncScroll);
+for(const event of ['click','keyup','select','selectionchange'])raw.addEventListener(event,cursor);
+raw.addEventListener('input',e=>{
+  clearTimeout(rawTimer);rawTimer=0;
+  if(e.isComposing){paint();return}
+  if(raw.value.length>50000){rawTimer=setTimeout(applyRaw,160)}
+  else applyRaw();
+});
+raw.addEventListener('compositionend',applyRaw);
+raw.addEventListener('blur',flush);
+raw.addEventListener('keydown',e=>{
+  if(e.isComposing)return;
+  if(e.key==='Tab'&&!e.ctrlKey&&!e.shiftKey){
+    e.preventDefault();raw.setRangeText('  ',raw.selectionStart,raw.selectionEnd,'end');applyRaw();
+  }else if(e.key==='Enter'&&!e.ctrlKey&&!e.metaKey){
+    const before=raw.value.slice(0,raw.selectionStart).split('\n').pop();
+    const indent=before.match(/^\s*/)[0]+(/[[{]\s*$/.test(before)?'  ':'');
+    if(indent){
+      e.preventDefault();raw.setRangeText('\n'+indent,raw.selectionStart,raw.selectionEnd,'end');applyRaw();
+    }
+  }
+});
+$('find').addEventListener('input',()=>findMatches());
+$('find').addEventListener('keydown',e=>{
+  if(e.key==='Enter'){e.preventDefault();findMatches(true,e.shiftKey?-1:1)}
+});
+window.addEventListener('resize',()=>{
+  if(!mobile()&&document.body.dataset.mobile==='code')tab('form');
+  syncScroll();closeMenu();
+});
+function download(text,file,type='application/json'){
+  const url=URL.createObjectURL(new Blob([text],{type:type+';charset=utf-8'}));
+  const a=document.createElement('a');
+  a.href=url;a.download=file.replace(/[\\\/:*?"<>|\x00-\x1f]/g,'_');document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+async function copyText(text){
+  try{
+    if(!navigator.clipboard)throw new Error('Clipboard unavailable');
+    await navigator.clipboard.writeText(text);
+  }catch{
+    const el=document.createElement('textarea');el.value=text;
+    el.style.cssText='position:fixed;top:0;left:-999px;width:10px;height:10px;';
+    document.body.append(el);el.select();
+    let ok=false;
+    try{ok=document.execCommand('copy')}catch{}
+    el.remove();
+    if(!ok){tab('code');raw.focus();raw.select();toast('コピーできません。選択範囲を Ctrl+C でコピーしてください。');return}
+  }
+  toast('クリップボードにコピーしました');
+}
+
+
+// Structured edits update only recognized OID references. Extension data is kept intact.
+function rename(n,id){
+  const old=n.id,parent=n.parent;
+  if(id===old&&!(typeof n.key==='string'&&n.key!==id))return;
+  if(!oid(id)){
+    toast('例は fan-1 です。種別と 0〜16777215 の整数を入力してください。');renderForm();return;
+  }
+  if(doc.nodes.some(x=>x!==n&&norm(x.id)===norm(id))||
+     (typeof n.key==='string'&&id!==n.key&&has(n.container,id))){
+    toast('同じ OID または格納キーがすでにあります。');renderForm();return;
+  }
+  const ambiguous=doc.nodes.some(x=>x!==n&&norm(x.id)===norm(old));
+  applyChange(()=>{
+    let p=n.p;
+    if(!n.flat&&!record(n.value.hdr))n.value.hdr=n.h;
+    if(typeof n.key==='string'&&id!==n.key){
+      const data=Object.entries(n.container);
+      for(const [k] of data)delete n.container[k];
+      for(const [k,v] of data)n.container[k===n.key?id:k]=v;
+      p=ptr(p.slice(0,p.lastIndexOf('/')),id);
+    }
+    n.h.id=id;
+    if(old)for(const x of doc.nodes){
+      if((!ambiguous||x.parent===n)&&norm(x.h.poid)===norm(old))x.h.poid=id;
+      if((!ambiguous||x===parent)&&Array.isArray(x.h.coids))x.h.coids=x.h.coids.map(c=>norm(c)===norm(old)?id:c);
+    }
+    return p;
+  });
+  revealSelection();
+  toast('OID と参照を更新しました');
+}
+function setField(el,live){
+  if(blocked())return;
+  const n=selected(),code=el.dataset.field,head=code.startsWith('h.'),key=head?code.slice(2):code;
+  if(!n)return;
+  const current=head?n.h:n.value;
+  let v=el.value;
+  if(code==='h.id'){rename(n,v.trim());return}
+  if(code==='h.poid')v=v.trim()||null;
+  if(code==='h.description'&&v==='')v=null;
+  if(!head&&typeof specs[n.type]?.[key]?.[1]==='string'&&v!==''){
+    if(!Number.isFinite(Number(v))||!v.trim()){
+      if(!live){toast('数値を入力してください。');renderForm()}
+      return;
+    }
+    v=Number(v);
+  }
+  if(!head&&v==='')v=undefined;
+  if(v===current[key])return;
+  applyChange(()=>{
+    if(head&&!n.flat&&!record(n.value.hdr))n.value.hdr=n.h;
+    if(v===undefined)delete current[key];
+    else current[key]=v;
+  },'field-'+n.p+'-'+code,live?code:'');
+  if(live){
+    if(key==='percentage'&&$('speed'))$('speed').value=v??0;
+    if(key==='rpm'&&$('rps'))$('rps').textContent=Number.isFinite(v)?fmt(Math.round(v/60*10)/10)+' 回 / 秒':'';
+    const unitNode=$('formScroll').querySelector(`[data-convert="${key}"]`);
+    if(unitNode)unitNode.textContent=Number.isFinite(v)?units(v,specs[n.type][key][1].slice(1)):'';
+    const notice=$('formScroll').querySelector('[data-action=firstIssue]');
+    if(notice){
+      const issue=selected()?.issues[0];notice.hidden=!issue;
+      if(issue)notice.querySelector('.fill').textContent=issue.msg;
+    }
+  }
+}
+$('formScroll').addEventListener('input',e=>{
+  const el=e.target;
+  if(el.id==='speed'){
+    const number=$('field-percentage');
+    number.value=el.value;setField(number,true);
+  }else if(el.dataset.field&&el.dataset.field!=='h.id'&&el.dataset.field!=='h.poid'&&el.tagName==='INPUT'&&!e.isComposing){
+    setField(el,true);
+  }
+});
+$('formScroll').addEventListener('change',e=>{
+  const el=e.target;
+  if(el.dataset.flag){
+    applyChange(n=>{
+      const key=el.dataset.flag,target=key==='caps'?n.value:n.h,values=list(target[key]);
+      if(key==='status'&&!n.flat&&!record(n.value.hdr))n.value.hdr=n.h;
+      if(has(el.dataset,'index'))values.splice(Number(el.dataset.index),1);
+      else if(el.checked)values.push(el.value);
+      else values.splice(values.indexOf(el.value),1);
+      target[key]=values;
+    });
+  }else if(el.dataset.field){
+    if(el.validity.badInput){toast('数値の入力を確認してください。');renderForm();return}
+    setField(el,el.tagName==='INPUT'&&el.dataset.field!=='h.poid');
+  }
+});
+$('formScroll').addEventListener('keydown',e=>{
+  if(e.target.dataset.field&&!e.isComposing){
+    if(e.key==='Enter')e.target.blur();
+    if(e.key==='Escape'&&['h.id','h.poid'].includes(e.target.dataset.field)){e.target.value=selected().h[e.target.dataset.field.slice(2)]||'';e.target.blur()}
+  }
+});
+function nextId(type,used=new Set(doc.nodes.map(n=>norm(n.id)))){
+  let i=1;
+  while(used.has(type+'-'+i))i++;
+  return type+'-'+i;
+}
+function descendants(n){
+  const result=[n];
+  for(let i=0;i<result.length;i++)result.push(...result[i].children);
+  return result;
+}
+function setRoot(node,value){
+  if(node.container)node.container[node.key]=value;
+  else doc.root=value;
+}
+function canAttach(parent,id){
+  if(!parent){
+    if(!Array.isArray(doc.root)&&doc.format!=='OID マップ')return 'このファイルには最上位の OID がすでにあります。';
+    if(!Array.isArray(doc.root)&&has(doc.root,id))return '同じキーが存在します。';
+    return '';
+  }
+  if(parent.flat||!record(parent.value.hdr)||!parent.ident)return '有効な hdr を持つ親を指定してください。';
+  if(has(parent.value,'coids')&&!record(parent.value.coids)&&!Array.isArray(parent.value.coids))return '先に親の coids を修正してください。';
+  if(has(parent.h,'coids')&&!Array.isArray(parent.h.coids))return '先に親の hdr.coids を修正してください。';
+  if(list(parent.h.coids).length>=256&&!parent.h.coids.some(c=>norm(c)===norm(id)))return '子 OID の上限は256件です。';
+  if(has(parent.value.coids,id))return '親の coids に同じキーがあります。';
+  return '';
+}
+function attach(parent,value,id){
+  if(parent){
+    parent.h.coids??=[];
+    if(!parent.h.coids.some(ref=>norm(ref)===norm(id)))parent.h.coids.push(id);
+    parent.value.coids??=Object.create(null);
+    folded.delete(parent.p);
+  }
+  const into=parent?parent.value.coids:doc.root;
+  const key=Array.isArray(into)?into.length:id;
+  into[key]=value;
+  return ptr(parent?ptr(parent.p,'coids'):'',key);
+}
+function detach(n){
+  if(Array.isArray(n.container))n.container.splice(n.key,1);
+  else delete n.container[n.key];
+  if(n.parent){
+    if(!Object.keys(n.container).length)delete n.parent.value.coids;
+    if(Array.isArray(n.parent.h.coids))
+      n.parent.h.coids=n.parent.h.coids.filter(c=>norm(c)!==norm(n.id));
+  }
+}
+let dialogCallbacks=[];
+const cancelBtn=['キャンセル',()=>closeDialog()];
+function modal(title,body,buttons=[],large=false){
+  closeMenu();
+  const d=$('dialog');d.className=large?'large':'';
+  $('dialogTitle').textContent=title;
+  $('dialogBody').innerHTML=body;$('dialogBody').scrollTop=0;
+  $('dialogError').hidden=true;
+  dialogCallbacks=buttons.map(b=>b[1]);
+  $('dialogActions').innerHTML=buttons.map(([label,,style],i)=>`<button class="btn ${style||''}" data-dialog="${i}">${esc(label)}</button>`).join('');
+  if(!d.open)d.showModal();
+  const first=$('dialogBody').querySelector('input:not([type=checkbox]),textarea,select,button');
+  (first||$('dialogActions').querySelector('button')||d.querySelector('button')).focus({preventScroll:true});
+}
+function closeDialog(){if($('dialog').open)$('dialog').close()}
+function dialogError(msg){$('dialogError').textContent=msg;$('dialogError').hidden=false}
+function confirmDialog(title,message,label,fn,danger=false){
+  modal(title,`<p>${esc(message)}</p>`,[cancelBtn,[label,()=>{closeDialog();fn()},danger?'btn-danger':'primary']]);
+}
+function options(values,selectedValue){
+  return values.map(([key,val])=>`<option value="${esc(key)}" ${String(key)===String(selectedValue)?'selected':''}>${esc(val)}</option>`).join('');
+}
+function parentOptions(initial,except){
+  const opts=doc.nodes.filter(n=>n.ident&&!n.flat&&!except?.has(n)).map(n=>[n.index,n.id+'　'+capText(str(n.h.description),30)]);
+  if(Array.isArray(doc.root)||doc.format==='OID マップ')opts.unshift(['root','最上位']);
+  return options(opts,initial?.index??'root');
+}
+function createDialog(mode){
+  const n=selected(),fresh=mode==='new',duplicate=mode==='duplicate',moving=mode==='move';
+  const initial=fresh?'chassis':duplicate||moving?n?.type||'fan':'fan';
+  const initialId=fresh?'chassis-1':moving?n.id:nextId(initial);
+  const initialParent=mode==='addChild'?n:duplicate||moving?n?.parent:n?.parent||(n&&!n.flat?n:null);
+  const targetOptions=fresh?'':parentOptions(initialParent,moving?new Set(descendants(n)):null);
+  if(!fresh&&!targetOptions){toast('追加できる親がありません。先に本体を作成してください。');return}
+  const title={new:'新規ファイル',duplicate:'OID を複製',move:'OID を移動'}[mode]||'OID を追加';
+  const desc=duplicate?str(n.h.description):'';
+  const body=`<div class="fields">
+    ${fresh?'<label class="field full"><span>ファイル名</span><input id="newFile" value="oid.json"></label>':''}
+    ${!fresh?`<label class="field full"><span>${moving?'移動先':'追加先'}の親 OID</span><select id="newParent">${targetOptions}</select></label>`:''}
+    ${moving?'':`<label class="field"><span>種別</span><select id="newType" ${duplicate?'disabled':''}>${options(types.map(t=>[t,t]),initial)}</select></label>
+    <label class="field"><span>OID</span><input id="newId" class="mono" value="${esc(initialId)}" spellcheck="false"></label>
+    <label class="field full"><span>説明</span><input id="newDesc" value="${esc(desc)}" placeholder="任意"></label>`}
+  </div>
+  <p class="small">${moving?'子データを含めて移動し、両方の親の子一覧を更新します。':duplicate?'子データも複製し、新しい ID を割り当てます。':'選んだ種別のサンプル値を初期設定します。'}</p>`;
+  modal(title,body,[cancelBtn,[fresh?'作成':duplicate?'複製':moving?'移動':'追加',()=>{
+    const type=moving?n.type:$('newType').value,id=moving?n.id:$('newId').value.trim(),description=moving?'':$('newDesc').value;
+    const parent=fresh?null:doc.nodes[$('newParent').value];
+    if(!oid(id)||oid(id).type!==type)return dialogError('種別と OID が一致するように入力してください。例　'+type+'-1');
+    if(fresh){
+      let name=$('newFile').value.trim()||'oid.json';
+      if(!/\.json$/i.test(name))name+='.json';
+      closeDialog();loadSource(pretty(template(type,id,description))+'\n',name,false,'',true);return;
+    }
+    if(moving&&parent===n.parent)return dialogError('現在と異なる親を選んでください。');
+    if(!moving&&doc.byId.has(norm(id)))return dialogError('この OID はすでに使用されています。');
+    const problem=canAttach(parent,id);
+    if(problem)return dialogError(problem);
+    const value=moving?n.value:duplicate?cloneTree(n,id,description,parent):template(type,id,description,parent?.id||null);
+    if(!value)return;
+    closeDialog();$('search').value='';
+    applyChange(()=>{
+      if(moving){
+        detach(n);n.h.poid=parent?.id||null;
+      }
+      return attach(parent,value,id);
+    });
+    if(moving&&selected()?.id!==id&&doc.byId.has(norm(id)))pick(doc.byId.get(norm(id)));
+    tab('form');$('formScroll').scrollTop=0;revealSelection();toast(id+' を'+(moving?'移動':duplicate?'複製':'追加')+'しました');
+  },'primary']]);
+  if(!moving)$('newType').onchange=()=>{
+    const type=$('newType').value;$('newId').value=fresh?type+'-1':nextId(type);
+  };
+}
+function cloneTree(n,id,description,parent){
+  const nodes=descendants(n),used=new Set([...doc.byId.keys(),norm(id)]),mapping=new Map();
+  for(const child of nodes){
+    if(!child.ident||mapping.has(norm(child.id))){dialogError('複製する範囲の不正な ID または重複 ID を修正してください。');return}
+    const fresh=child===n?id:nextId(child.type,used);
+    mapping.set(norm(child.id),fresh);used.add(norm(fresh));
+  }
+  function clone(one,poid){
+    const v=parse(pretty(one.value)).root;
+    const h=one.flat?v:v.hdr;
+    h.id=mapping.get(norm(one.id));h.poid=poid;
+    if(one===n)h.description=description||null;
+    if(Array.isArray(h.coids))h.coids=h.coids.map(c=>mapping.get(norm(c))||c);
+    if(one.children.length){
+      const collection=Array.isArray(v.coids)?[]:Object.create(null);
+      for(const c of one.children)collection[Array.isArray(collection)?collection.length:mapping.get(norm(c.id))]=clone(c,h.id);
+      v.coids=collection;
+    }
+    return v;
+  }
+  return clone(n,parent?.id||null);
+}
+
+
+function removeNode(){
+  const n=selected();if(!n?.container)return;
+  const subtree=descendants(n),ids=new Set(subtree.map(x=>norm(x.id)).filter(Boolean));
+  const removed=new Set(subtree);
+  for(const other of doc.nodes)if(!removed.has(other))ids.delete(norm(other.id));
+  confirmDialog('OID を削除',n.label+' と配下のデータ（計 '+subtree.length+' 件）を削除し、関連する参照を解除します。','削除',()=>{
+    applyChange(()=>{
+      detach(n);
+      for(const x of doc.nodes){
+        if(ids.has(norm(x.h.poid)))x.h.poid=null;
+        if(Array.isArray(x.h.coids))x.h.coids=x.h.coids.filter(c=>!ids.has(norm(c)));
+      }
+      return n.parent?.p||'';
+    });
+    toast('削除しました。元に戻す操作で復元できます');
+  },true);
+}
+function editRefs(sync=false){
+  const n=selected(),initial=sync?n.children.map(c=>c.id):list(n.h.coids).map(str);
+  modal('子 OID の参照を編集',`<p>hdr.coids の ID を1行に1つ指定します。子データの追加や移動にはツリーの操作を使ってください。</p>
+    <textarea id="refs" aria-label="子 OID" rows="7" class="mono" spellcheck="false">${esc(initial.join('\n'))}</textarea>
+    <p class="hint">${sync?'直下の子データから一覧を作成しました。適用すると各子の poid をこの親の ID に更新し、一覧外の参照を解除します。':'最大256件。カンマ区切りでも入力できます。'}</p>`,[cancelBtn,['適用',()=>{
+    const refs=$('refs').value.trim().split(/[\s,]+/).filter(Boolean);
+    if(refs.some(r=>!oid(r)))return dialogError('有効な OID を入力してください。');
+    if(refs.length>256||new Set(refs.map(norm)).size!==refs.length)return dialogError('重複のない256件以内の一覧を入力してください。');
+    if(refs.some(c=>norm(c)===norm(n.id)))return dialogError('自分自身を子にはできません。');
+    closeDialog();
+    applyChange(()=>{
+      n.h.coids=refs;
+      if(sync)for(const c of n.children)c.h.poid=n.id;
+    });
+  },'primary']]);
+}
+function choice(action,symbol,title,desc){
+  return `<button class="choice" data-action="${action}">${icon(symbol,21)}<span class="fill">${esc(title)}<small>${esc(desc)}</small></span>${icon('right',15)}</button>`;
+}
+function samples(){
+  modal('サンプルを開く',`<div class="choices">
+    ${choice('demo','chassis','シャーシと周辺機器','入れ子を含む14件の OID')}
+    ${choice('fanSample','fan','単体ファン','oid.json と同じデータ')}
+    ${choice('brokenSample','warning','検証用のサンプル','値の範囲や参照に誤りがあるデータ')}
+  </div>`);
+}
+function pasteDialog(){
+  modal('JSON を貼り付け',`<p>貼り付けた内容を新しいファイルとして開きます。</p><textarea spellcheck="false" id="paste" aria-label="JSON の貼り付け" placeholder='{"hdr":{"id":"chassis-1"}}'></textarea>`,
+    [cancelBtn,['開く',()=>{
+      const text=$('paste').value;
+      if(!text.trim())return dialogError('JSON を入力してください。');
+      closeDialog();loadSource(text,'oid.json',false,'',true);
+    },'primary']],true);
+}
+function withReplace(fn){
+  if(hasChanges())confirmDialog('未保存の変更があります','現在の編集内容を破棄して別のファイルを開きますか？ 保存する場合はキャンセルして「JSON を保存」を選んでください。','破棄して続ける',fn,true);
+  else fn();
+}
+async function openFile(file){
+  if(!file)return;
+  try{
+    const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+    withReplace(()=>{
+      loadSource(text,file.name);toast(doc.error?'構文エラーがあります。JSON から修正できます。':file.name+' を開きました');
+    });
+  }catch(e){
+    if(e instanceof TypeError)toast('ファイルを読み込めません。UTF-8 の JSON を指定してください。');
+    else toast('ファイルを読み込めませんでした。');
+  }
+}
+function save(single=false){
+  if(blocked()){jump(allIssues()[0]);return}
+  const n=selected(),text=single?pretty(n.value)+'\n':source;
+  const name=single?n.label+'.json':filename.replace(/(?:\.json)?$/i,'.json');
+  const saveNow=()=>{
+    download(text,name);
+    if(!single){saved=source;renderStatus()}
+    toast(name+' のダウンロードを開始しました');
+  };
+  if(countIssues().errors)confirmDialog('検証エラーがあります','JSON の構文は正しいですが、OID の検証でエラーが見つかりました。内容をそのまま保存しますか？','そのまま保存',saveNow);
+  else saveNow();
+}
+function overview(){
+  const presentTypes=types.filter(t=>doc.nodes.some(n=>n.type===t));
+  modal('構成一覧',`<div class="filterbar">
+    <input id="listSearch" placeholder="OID・説明・状態を検索" aria-label="一覧を検索">
+    <select id="listType" aria-label="種別を絞り込み"><option value="">全ての種別</option>${options(presentTypes.map(t=>[t,names[t]+' ('+doc.nodes.filter(n=>n.type===t).length+')']))}</select>
+    <label class="row small"><input type="checkbox" id="onlyIssues">指摘あり</label><span id="listCount"></span></div>
+    <div class="tablewrap"><table><thead><tr>${['OID','親 OID','説明','状態','主な値','検証'].map((label,i)=>`<th><button data-sort="${i}">${label}<span></span></button></th>`).join('')}</tr></thead><tbody id="overviewRows"></tbody></table></div>`,
+  [['CSV を保存',()=>exportCsv(),'push'],['閉じる',closeDialog,'primary']],true);
+  let sort=-1,order=1,visible=[];
+  const cell=n=>[n.label,str(n.h.poid)||n.parent?.id||'',str(n.h.description),list(n.h.status).map(str).join(' / '),reading(n),n.issues.length];
+  function update(){
+    const q=$('listSearch').value.trim().toLowerCase(),type=$('listType').value;
+    visible=doc.nodes.filter(n=>matches(n,q)&&(!type||n.type===type)&&(!$('onlyIssues').checked||n.issues.length));
+    if(sort>=0)visible.sort((a,b)=>order*String(cell(a)[sort]).localeCompare(String(cell(b)[sort]),'ja',{numeric:true}));
+    $('listCount').textContent=visible.length+' / '+doc.nodes.length+' 件';
+    $('overviewRows').innerHTML=visible.map(n=>{
+      const [id,parent,desc,status,value,count]=cell(n);
+      return `<tr><td><button class="mono" data-pick="${n.index}">${icon(n.type||'generic',16,colors[n.type])}<span class="truncate">${esc(id)}</span></button></td><td>${esc(parent||'—')}</td><td>${esc(desc||'—')}</td><td title="${esc(status)}">${stateBadge(n)}</td><td>${esc(value||'—')}</td><td>${count?'指摘 '+count:icon('ok',16,'#138361')}</td></tr>`;
+    }).join('')||'<tr><td colspan="6">該当する OID がありません。</td></tr>';
+  }
+  function exportCsv(){
+    const safe=v=>{let x=String(v);if(/^[\s]*[=+\-@]/.test(x))x="'"+x;return '"'+x.replaceAll('"','""')+'"'};
+    const lines=[['OID','親 OID','説明','状態','主な値','指摘数','32bit OID','パス'],...visible.map(n=>[...cell(n),n.ident?.hex||'',pathName(n.p)])];
+    download('\uFEFF'+lines.map(r=>r.map(safe).join(',')).join('\r\n')+'\r\n','oid-list.csv','text/csv');
+  }
+  for(const id of ['listSearch','listType','onlyIssues'])$(id).oninput=update;
+  $('dialogBody').querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{
+    const idx=Number(b.dataset.sort);order=sort===idx?-order:1;sort=idx;
+    $('dialogBody').querySelectorAll('[data-sort] span').forEach(s=>s.textContent='');
+    b.querySelector('span').textContent=order===1?'↑':'↓';update();
+  });
+  update();
+}
+function showDiff(){
+  if(draft){toast('JSON の構文を修正すると変更点を確認できます。');return}
+  const base=parse(original),rows=[];
+  function walk(a,b,p){
+    if(a===b)return;
+    if((record(a)&&record(b))||(Array.isArray(a)&&Array.isArray(b))){
+      for(const k of new Set([...Object.keys(a),...Object.keys(b)]))walk(a[k],b[k],ptr(p,k));
+    }else{
+      const prev=pretty(a),next=pretty(b);
+      if(prev!==next)rows.push([pathName(p),prev,next]);
+    }
+  }
+  if(base.error||doc.error||base.duplicates.length||doc.duplicates.length){
+    if(original!==source)rows.push(['$',original,source]);
+  }else walk(base.root,doc.root,'');
+  const display=(val,cls)=>val===undefined?'—':`<pre class="${cls}">${esc(capText(val,1800))}</pre>`;
+  const body=rows.length?`<p>読み込み時から ${rows.length} 箇所の変更があります。</p>
+    <div class="tablewrap"><table><thead><tr><th>JSON パス</th><th>読み込み時</th><th>現在</th></tr></thead><tbody>
+    ${rows.slice(0,500).map(([p,a,b])=>`<tr><td class="mono small">${esc(p)}</td><td>${display(a,'del')}</td><td>${display(b,'ins')}</td></tr>`).join('')}</tbody></table></div><p class="hint">最大500件、各値は先頭1800文字を表示します。</p>`:
+    `<p>${source===original?'読み込み時から変更はありません。':'空白やキー順など、表記のみが変わっています。'}</p>`;
+  const buttons=[['閉じる',closeDialog,'primary']];
+  if(original!==source)buttons.unshift(['読み込み時に戻す',()=>confirmDialog('読み込み時に戻す','すべての変更を取り消して、読み込み時の内容に戻します。','元に戻す',()=>commit(original,'')),'push']);
+  modal('変更点',body,buttons,true);
+}
+function help(){
+  modal('OID Studio の使い方',`<p>Open Network Linux Platform の ONLPv2 ブランチに対応したローカルエディタです。ファイルはこのタブのメモリ内で処理します。サーバーへの送信やブラウザへの自動保存はありません。</p>
+  <h3>ファイルと編集範囲</h3>
+  <p>JSON をドロップするか「開く」を選択します。上部のファイル名から新規作成、貼り付け、サンプルの切り替えができます。JSON の「選択中」は配下の子を含みます。「JSON を保存」は常にファイル全体をダウンロードします。選択した部分だけの保存は OID の操作メニューで行えます。</p>
+  <p>フォームは変更を自動反映します。ID はフォーカスを外すと確定し、格納キー、親の子一覧、子の親 ID も更新します。親 OID 欄は <code>poid</code> のみを変更します。階層の変更には「OID を移動」を使います。JSON の直接入力では参照は自動変更しません。</p>
+  <h3>主な検証ルール</h3>
+  <div class="tablewrap"><table><tbody>
+   <tr><th>形式</th><td>単体または再帰形式の <code>hdr</code> を持つ OID が基本です。<code>hdr.coids</code> は子 ID の配列、直下の <code>coids</code> は子データです。ヘッダー単体、配列、ID 別マップも閲覧・編集できます。配列やマップは個々の OID を切り出して C API に渡してください。</td></tr>
+   <tr><th>OID</th><td>${types.join(' / ')}。上位8ビットに種別、下位24ビットに番号を格納します。ID の重複、自己参照、循環、親子の不一致、子256件の上限を確認します。非再帰出力での外部参照、親が null の子も扱います。</td></tr>
+   <tr><th>状態・機能</th><td>status は PRESENT、OPERATIONAL、FAILED、UNPLUGGED。fan / thermal / psu / led は caps 配列が必要です。GET 系の機能に合わせて値を指定します。機能を外しても入力済みの値は削除しません。</td></tr>
+   <tr><th>値</th><td>ファンの回転率は0〜100 %、回転数は非負です。温度は m°C、電圧は mV、電流は mA、電力は mW の整数です。LED の CHAR モードは1バイト文字を使用します。</td></tr>
+   <tr><th>判定範囲</th><td>構文、型、参照や値を静的に検査します。警告には、推奨範囲や未定義キーも含みます。機器の実測や C 関数の実行は行いません。SFP の読み込みは未実装で、PSU の type、model、serial もこの版の読み込み処理では反映されません。</td></tr>
+  </tbody></table></div>
+  <p class="hint">準拠元は onlp/module の inc/onlp/oids.h、auto/onlp.yml、src/oids.c、各機器の info_from_json と info_to_json です。フォーム編集では2スペースで再整形します。拡張フィールドは残します。</p>
+  <h3>キーボード</h3><p><kbd>Ctrl O</kbd> 開く　<kbd>Ctrl S</kbd> 保存　<kbd>Ctrl Z</kbd> 元に戻す　<kbd>Ctrl Shift Z</kbd> やり直す　<kbd>/</kbd> ツリー検索　<kbd>Ctrl F</kbd> JSON 検索　<kbd>Shift Alt F</kbd> 整形　<kbd>Esc</kbd> 閉じる。Mac では Ctrl の代わりに ⌘ が使えます。</p>`,
+  [['閉じる',closeDialog,'primary']],true);
+}
+
+
+function closeMenu(){
+  $('menu').hidden=true;
+  for(const el of document.querySelectorAll('[aria-haspopup]'))el.setAttribute('aria-expanded','false');
+}
+function menu(anchor,items){
+  const m=$('menu'),rect=anchor.getBoundingClientRect();
+  if(!m.hidden&&anchor.getAttribute('aria-expanded')==='true'){closeMenu();return}
+  closeMenu();
+  anchor.setAttribute('aria-expanded','true');
+  m.innerHTML=items.map(item=>{
+    if(!item)return '<hr>';
+    const [action,symbol,label,disabled]=item;
+    return `<button data-action="${action}" ${action==='remove'?'class="danger"':''} ${disabled?'disabled':''}>${icon(symbol,16)}${label}</button>`;
+  }).join('');
+  m.hidden=false;
+  m.style.left=Math.max(6,Math.min(window.innerWidth-m.offsetWidth-7,anchor.id==='nodeMenu'?rect.right-m.offsetWidth:rect.left))+'px';
+  m.style.top=Math.min(rect.bottom+5,window.innerHeight-m.offsetHeight-5)+'px';
+  m.querySelector('button:enabled')?.focus();
+}
+const actions={
+  fileMenu:()=>menu($('fileMenu'),[
+    ['new','plus','新規作成'],['open','folder','ファイルを開く'],['paste','paste','JSON を貼り付け'],['samples','chassis','サンプルを開く'],null,
+    ['overview','table','構成一覧',!doc.nodes.length||!!draft],['diff','diff','変更点を確認'],['save','download','JSON を保存',blocked()],null,['help','help','使い方と検証ルール']
+  ]),
+  nodeMenu:()=>{
+    const n=selected();
+    menu($('nodeMenu'),[
+      ['addChild','plus','子 OID を追加',n.flat],['duplicate','duplicate','複製',!n.container],['move','tree','OID を移動',!n.container||!n.ident],
+      ['single','download','この OID を保存'],['copyPath','copy','JSON パスをコピー'],null,['remove','trash','削除',!n.container]
+    ]);
+  },
+  open:()=>{$('picker').value='';$('picker').click()},
+  save:()=>save(),single:()=>save(true),copy:()=>copyText(raw.value),
+  copyHex:()=>copyText(selected().ident.hex),copyPath:()=>copyText(pathName(selection)),
+  undo:()=>historyMove(true),redo:()=>historyMove(false),
+  new:()=>withReplace(()=>createDialog('new')),paste:()=>withReplace(pasteDialog),samples,
+  demo:()=>withReplace(()=>loadSource(pretty(demo())+'\n','chassis.json',true,'/coids/fan-1')),
+  fanSample:()=>withReplace(()=>{
+    const v=template('fan','fan-1','Test Fan');
+    v.caps.shift();delete v.dir;v.rpm=6000;v.percentage=50;
+    loadSource(pretty(v)+'\n','oid.json',true);
+  }),
+  brokenSample:()=>withReplace(()=>{
+    const v=demo();v.coids['fan-1'].percentage=125;v.coids['fan-1'].hdr.poid='psu-1';
+    v.coids['thermal-1']['warning-threshold']=58000;v.coids['led-1'].mode='BLUE';
+    loadSource(pretty(v)+'\n','validation-example.json',true,'/coids/fan-1');
+  }),
+  clearSearch:()=>{$('search').value='';renderTree();$('search').focus();revealSelection()},
+  fold:()=>{if(folded.size)folded.clear();else for(const n of doc.nodes)if(n.children.length)folded.add(n.p);renderTree()},
+  duplicate:()=>createDialog('duplicate'),add:()=>createDialog('add'),addChild:()=>createDialog('addChild'),move:()=>createDialog('move'),remove:removeNode,
+  refs:()=>editRefs(),sync:()=>editRefs(true),suggestCaps,
+  wrap:()=>applyChange(n=>{
+    const v=template(n.type||'generic',n.id,'');v.hdr=n.h;setRoot(n,v);
+  }),
+  emptyFlags:el=>applyChange(n=>{(el.dataset.key==='status'?n.h:n.value)[el.dataset.key]=[]}),
+  scopeNode:()=>setScope('node'),scopeAll:()=>setScope('all'),
+  editRaw:()=>{tab('code');if(!draft)setScope('all');raw.focus()},
+  format:formatRaw,expand:toggleWide,revertRaw,
+  find:showFind,findNext:()=>findMatches(true,1),findPrev:()=>findMatches(true,-1),
+  findClose:()=>{$('findbar').hidden=true;raw.focus()},
+  diff:showDiff,overview,help,close:closeDialog,
+  expandChecks:()=>{$('checks').classList.toggle('expanded');renderChecks()},
+  validation:()=>{tab('code');actions.expandChecks()},
+  validateNow:()=>{
+    if(draft){jump(allIssues()[0]);return}
+    doc=analyze(source);issueFilter='';render(false,true);
+    const {errors,warnings}=countIssues();
+    $('results').scrollTop=0;
+    toast(doc.error?'JSON の構文を確認してください。':`${doc.nodes.length} 件の OID を検証　エラー ${errors}　警告 ${warnings}`);
+  },
+  firstIssue:()=>jump(selected()?.issues[0]),
+  errors:()=>{issueFilter=issueFilter==='error'?'':'error';renderChecks();$('results').scrollTop=0},
+  warnings:()=>{issueFilter=issueFilter==='warn'?'':'warn';renderChecks();$('results').scrollTop=0},
+  report:()=>{
+    const issues=allIssues().map(x=>({severity:x.severity,path:pathName(x.p),message:x.msg,...(x.at!=null?pos(draft?raw.value:source,x.at):{})}));
+    download(JSON.stringify({file:filename,oidCount:doc.nodes.length,...countIssues(),issues},null,2)+'\n','validation-report.json');
+  }
+};
+document.addEventListener('click',e=>{
+  const btn=e.target.closest('button');
+  if(!btn||!btn.hasAttribute('aria-haspopup'))closeMenu();
+  if(!btn||btn.disabled)return;
+  const d=btn.dataset;
+  if(has(d,'dialog')){dialogCallbacks[d.dialog]?.();return}
+  if(has(d,'pick')){
+    closeDialog();pick(doc.nodes[d.pick]);return;
+  }
+  if(has(d,'fold')){
+    const p=doc.nodes[d.fold].p;
+    if(folded.has(p))folded.delete(p);else folded.add(p);
+    renderTree();return;
+  }
+  if(has(d,'mobileTab')){tab(d.mobileTab);syncScroll();return}
+  if(has(d,'issue')){jump(allIssues()[d.issue]);return}
+  if(d.action&&has(actions,d.action)){
+    flush();
+    if($('dialog').open&&btn.closest('#dialogBody'))closeDialog();
+    actions[d.action](btn);
+  }
+});
+$('search').addEventListener('input',renderTree);
+$('search').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.isComposing){
+    const n=doc.nodes.find(n=>matches(n,$('search').value.trim().toLowerCase()));
+    if(n){pick(n);$('search').blur()}
+  }
+  if(e.key==='Escape')actions.clearSearch();
+});
+$('picker').addEventListener('change',()=>openFile($('picker').files[0]));
+document.addEventListener('keydown',e=>{
+  if(e.isComposing||$('dialog').open)return;
+  const mod=e.ctrlKey||e.metaKey,key=e.key.toLowerCase();
+  if(key==='escape'){
+    if(!$('menu').hidden)closeMenu();
+    else if(!$('findbar').hidden)actions.findClose();
+    else if(document.body.classList.contains('wide'))toggleWide();
+    return;
+  }
+  if(e.altKey&&e.shiftKey&&key==='f'){e.preventDefault();flush();if(!blocked())formatRaw();return}
+  if(mod&&['s','o','f','z','y'].includes(key)){
+    if(['z','y'].includes(key)&&e.target.matches('#find,#search,[data-field="h.id"],[data-field="h.poid"]'))return;
+    if(['z','y'].includes(key)&&e.target===raw&&draft)return;
+    e.preventDefault();flush();
+    if(key==='s'){if(document.activeElement?.matches('[data-field]'))document.activeElement.blur();save()}
+    else if(key==='o')actions.open();
+    else if(key==='f')showFind();
+    else historyMove(key==='z'&&!e.shiftKey);
+    return;
+  }
+  if(!e.target.matches('input,textarea,select')&&!mod&&key==='/'){
+    e.preventDefault();if(document.body.classList.contains('wide'))toggleWide();
+    if(compact())tab('tree');$('search').focus();$('search').select();
+  }
+});
+let dragDepth=0;
+function dragFile(e){return e.dataTransfer&&Array.from(e.dataTransfer.types).includes('Files')}
+window.addEventListener('dragenter',e=>{if(dragFile(e)){e.preventDefault();dragDepth++;if(!$('dialog').open)$('dropZone').hidden=false}});
+window.addEventListener('dragleave',e=>{if(dragFile(e)&&--dragDepth<=0){dragDepth=0;$('dropZone').hidden=true}});
+window.addEventListener('dragover',e=>{if(dragFile(e)){e.preventDefault();e.dataTransfer.dropEffect='copy'}});
+window.addEventListener('drop',e=>{
+  if(!dragFile(e))return;
+  e.preventDefault();dragDepth=0;$('dropZone').hidden=true;
+  if($('dialog').open)return;
+  if(e.dataTransfer.files.length!==1){toast('ファイルは1つずつ開いてください。');return}
+  flush();openFile(e.dataTransfer.files[0]);
+});
+window.addEventListener('beforeunload',e=>{
+  if(hasChanges()||rawTimer){e.preventDefault();e.returnValue=''}
+});
+actions.demo();
+})();
+</script>
+</body>
+</html>
